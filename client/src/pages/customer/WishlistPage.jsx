@@ -69,7 +69,7 @@ const WishlistPage = () => {
           >
             <div>
               {/* Product Image */}
-              <Link to={`/products/${item.slug}`} className="block relative aspect-4/3 w-full bg-oat overflow-hidden">
+              <Link to={`/products/${item.slug}`} className="block relative aspect-[4/3] w-full bg-oat overflow-hidden">
                 {item.image ? (
                   <img
                     src={item.image}

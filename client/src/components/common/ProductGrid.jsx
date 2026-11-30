@@ -8,7 +8,7 @@ const ProductGrid = ({ products = [], emptyTitle = 'No Products Found', emptyDes
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+    <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
       {products.map((p) => (
         <ProductCard key={p._id} product={p} />
       ))}
