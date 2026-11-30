@@ -35,6 +35,9 @@ const HomePage = () => {
   const products = prodData?.data?.products || [];
   const featuredSellers = sellersData?.data?.sellers || [];
 
+  // Spotlight product for hero composition
+  const spotlightProduct = featuredProducts[0] || products[0] || null;
+
   // Duplicate items to guarantee a seamless infinite marquee loop
   const baseList = featuredProducts.length > 0 && featuredProducts.length < 6
     ? [...featuredProducts, ...featuredProducts, ...featuredProducts]
@@ -67,50 +70,137 @@ const HomePage = () => {
 
   return (
     <div className="space-y-8 sm:space-y-10 py-1">
-      {/* 1. SIMPLE EDITORIAL MARKETPLACE HERO */}
-      <section className="pt-2 pb-2 max-w-3xl space-y-3.5 sm:space-y-4 w-full">
-        <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-forest/10 border border-forest/15 text-forest text-[11px] sm:text-xs font-semibold max-w-full truncate">
-          <span className="w-1.5 h-1.5 rounded-full bg-tomato shrink-0"></span>
-          <span className="truncate">100% Sun &amp; Solar-Dried • Pure Harvest</span>
-        </div>
+      {/* 1. EDITORIAL MARKETPLACE HERO WITH PROVENANCE COMPOSITION */}
+      <section className="pt-2 pb-4 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left Column: Editorial Headline & Narrative */}
+          <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest/10 border border-forest/15 text-forest text-[11px] sm:text-xs font-semibold max-w-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-tomato shrink-0"></span>
+              <span className="truncate">100% Sun &amp; Solar-Dried • Pure Harvest From Regional Orchards</span>
+            </div>
 
-        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-display font-bold text-forest tracking-tight leading-[1.15] break-words">
-          Pure Harvest. Naturally Concentrated.
-        </h1>
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-bold text-forest tracking-tight leading-[1.1] break-words">
+              Pure Harvest.{' '}
+              <span className="block text-forest-muted italic font-serif font-normal">
+                Naturally Concentrated.
+              </span>
+            </h1>
 
-        <p className="text-xs sm:text-sm md:text-base text-ink-muted leading-relaxed">
-          Wholesome solar-dried fruits from verified regional growers across India.
-          Slow-dehydrated to lock in natural flavor and nutrition — with zero added sugar and zero preservatives.
-        </p>
+            <p className="text-xs sm:text-base text-ink-muted leading-relaxed max-w-xl">
+              Wholesome solar-dried fruits curated directly from verified regional growers across India.
+              Naturally concentrated sweetness and locked-in nutrition — with zero added sugar, zero sulfites, and zero chemical preservatives.
+            </p>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
-          <Link to="/explore">
-            <Button size="md" variant="primary" className="gap-2 font-semibold shadow-2xs text-xs sm:text-sm">
-              <span>Explore All Fruits</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-          <Link to="/brands">
-            <Button size="md" variant="outline" className="gap-2 font-medium text-xs sm:text-sm">
-              <span>Meet The Growers</span>
-            </Button>
-          </Link>
-        </div>
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
+              <Link to="/explore">
+                <Button size="md" variant="primary" className="gap-2 font-semibold shadow-xs text-xs sm:text-sm">
+                  <span>Explore All Fruits</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+              <Link to="/brands">
+                <Button size="md" variant="outline" className="gap-2 font-medium text-xs sm:text-sm">
+                  <span>Meet The Growers</span>
+                </Button>
+              </Link>
+            </div>
 
-        {/* Minimal inline trust notes */}
-        <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1.5 pt-2 text-[11px] sm:text-xs text-ink-muted">
-          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
-            Zero Refined Sugar
-          </span>
-          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
-            FSSAI Certified Orchards
-          </span>
-          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
-            Unified Multi-Vendor Cart
-          </span>
+            {/* Editorial provenance metrics strip */}
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-forest/10 max-w-lg">
+              <div className="space-y-0.5">
+                <p className="text-lg sm:text-xl font-bold font-display text-forest">100%</p>
+                <p className="text-[11px] text-ink-muted">Pure &amp; Unsulfured</p>
+              </div>
+              <div className="space-y-0.5 border-l border-forest/10 pl-3">
+                <p className="text-lg sm:text-xl font-bold font-display text-forest">FSSAI</p>
+                <p className="text-[11px] text-ink-muted">Verified Orchards</p>
+              </div>
+              <div className="space-y-0.5 border-l border-forest/10 pl-3">
+                <p className="text-lg sm:text-xl font-bold font-display text-forest">Unified</p>
+                <p className="text-[11px] text-ink-muted">Multi-Vendor Cart</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Editorial Product Provenance Showcase */}
+          <div className="lg:col-span-5 relative">
+            <div className="relative rounded-2xl bg-oat-card border border-forest/15 p-4 sm:p-5 shadow-card overflow-hidden group">
+              {/* Provenance Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-forest/10">
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-tomato" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-forest font-display">
+                    Harvest Spotlight
+                  </span>
+                </div>
+                <span className="text-[10px] font-semibold text-forest bg-forest/10 border border-forest/15 px-2 py-0.5 rounded-full">
+                  Solar-Dried at 48°C
+                </span>
+              </div>
+
+              {/* Showcase Image with Badge */}
+              <div className="relative aspect-[4/3] rounded-xl overflow-hidden mt-3 bg-oat-light border border-forest/10">
+                <img
+                  src={
+                    spotlightProduct?.images?.[0]?.url ||
+                    'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80'
+                  }
+                  alt={spotlightProduct?.name || 'Sun-Dried Natural Fruit'}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-104"
+                />
+                <div className="absolute top-2.5 left-2.5 bg-forest/90 text-oat text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm backdrop-blur-xs shadow-xs">
+                  Zero Added Sugar
+                </div>
+              </div>
+
+              {/* Showcase Details */}
+              <div className="pt-3.5 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-ink-muted font-medium">
+                    {spotlightProduct?.seller?.storeName || 'Certified Regional Orchard'}
+                  </span>
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#C88E2D]">
+                    <Star className="w-3 h-3 fill-[#C88E2D]" />
+                    <span>5.0</span>
+                  </div>
+                </div>
+
+                <h3 className="font-bold text-sm sm:text-base font-display text-forest line-clamp-1">
+                  {spotlightProduct?.name || 'Sun-Dried Natural Orchard Harvest'}
+                </h3>
+
+                <div className="flex items-center justify-between pt-1 border-t border-forest/10">
+                  <div>
+                    <span className="text-[9px] text-ink-muted uppercase tracking-wider block font-semibold">
+                      Producer Batch
+                    </span>
+                    <span className="text-xs font-bold text-forest">
+                      From ₹{spotlightProduct?.minPrice || 140}
+                    </span>
+                  </div>
+                  <Link
+                    to={spotlightProduct ? `/products/${spotlightProduct.slug}` : '/explore'}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:text-forest-dark hover:underline"
+                  >
+                    <span>View Product</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Overlapping Floating Credibility Tag */}
+            <div className="hidden sm:flex items-center gap-2.5 absolute -bottom-3 -left-3 bg-oat-light border border-forest/20 rounded-lg p-2.5 shadow-elevated">
+              <div className="w-7 h-7 rounded-full bg-forest text-oat flex items-center justify-center font-bold text-xs shrink-0">
+                <ShieldCheck className="w-4 h-4 text-oat" />
+              </div>
+              <div className="text-[11px] leading-tight">
+                <p className="font-bold text-forest">Verified Farm-to-Pouch</p>
+                <p className="text-ink-muted text-[10px]">100% Traceable provenance</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -188,6 +278,10 @@ const HomePage = () => {
           <Loader message="Loading featured fruits..." />
         ) : marqueeList.length === 0 ? null : (
           <div className="overflow-hidden py-1.5 relative group w-full max-w-full">
+            {/* Smooth Edge Gradient Fade Masks */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 bg-gradient-to-r from-oat to-transparent z-10 hidden sm:block" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-16 bg-gradient-to-l from-oat to-transparent z-10 hidden sm:block" />
+
             <div
               className={`flex items-stretch gap-3 sm:gap-4 w-max ${
                 marqueeDirection === 'reverse' ? 'animate-marquee-reverse' : 'animate-marquee'
@@ -199,7 +293,7 @@ const HomePage = () => {
               {marqueeList.map((p, idx) => (
                 <div
                   key={`${p._id}-${idx}`}
-                  className="w-[180px] sm:w-[220px] desktop:w-[240px] shrink-0 flex"
+                  className="w-[190px] sm:w-[230px] desktop:w-[250px] shrink-0 flex"
                 >
                   <ProductCard product={p} />
                 </div>
@@ -211,31 +305,33 @@ const HomePage = () => {
 
       {/* 2. SHOP BY FRUIT (Real Category Navigation) */}
       {categories.length > 0 && (
-        <section className="space-y-3">
+        <section className="space-y-4">
           <div className="flex items-end justify-between gap-3 pb-2 border-b border-forest/15">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-forest/70">Orchard Categories</span>
-              <h2 className="text-lg sm:text-xl font-bold font-display text-forest">Shop by Fruit</h2>
+              <h2 className="text-lg sm:text-2xl font-bold font-display text-forest">Shop by Fruit</h2>
             </div>
             <Link to="/explore" className="text-xs font-bold text-forest hover:underline inline-flex items-center gap-1">
               All categories <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
             {categories.map((cat) => (
               <Link
                 key={cat.slug}
                 to={`/explore?category=${cat.slug}`}
-                className="p-3 rounded-lg bg-oat-card border border-forest/15 hover:border-forest/40 hover:-translate-y-0.5 transition-all text-center flex flex-col items-center justify-center group shadow-2xs"
+                className="p-3.5 sm:p-4 rounded-xl bg-oat-card border border-forest/15 hover:border-forest/40 hover:-translate-y-1 transition-all duration-200 text-center flex flex-col items-center justify-center group shadow-2xs hover:shadow-card"
               >
-                <div className="w-9 h-9 rounded-md bg-forest/10 text-forest font-bold text-sm mb-1.5 flex items-center justify-center font-display group-hover:bg-forest group-hover:text-oat transition-colors">
+                <div className="w-11 h-11 rounded-lg bg-forest/10 text-forest font-bold text-base mb-2 flex items-center justify-center font-display group-hover:bg-forest group-hover:text-oat transition-colors shadow-2xs">
                   {cat.name.charAt(0)}
                 </div>
                 <h3 className="text-xs font-bold text-forest group-hover:text-forest-muted transition-colors font-display line-clamp-1">
                   {cat.name}
                 </h3>
-                <span className="text-[10px] text-ink-muted mt-0.5">Explore →</span>
+                <span className="text-[10px] text-ink-muted mt-1 inline-flex items-center gap-0.5 group-hover:text-forest transition-colors">
+                  Explore <ArrowRight className="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                </span>
               </Link>
             ))}
           </div>
@@ -265,7 +361,7 @@ const HomePage = () => {
             No dehydrated fruits currently available. Please check back shortly.
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {products.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
@@ -301,39 +397,52 @@ const HomePage = () => {
             {featuredSellers.map((s) => (
               <div
                 key={s._id}
-                className="p-5 rounded-lg bg-oat-card border border-forest/15 hover:border-forest/40 transition-all flex flex-col justify-between shadow-2xs"
+                className="p-5 sm:p-6 rounded-xl bg-oat-card border border-forest/15 hover:border-forest/40 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between shadow-2xs hover:shadow-card group"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-forest/10 text-forest border border-forest/20 flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-forest" /> FSSAI Verified
-                    </span>
-                    <div className="flex items-center gap-1 text-xs font-bold text-[#C88E2D]">
-                      <Star className="w-3.5 h-3.5 fill-[#C88E2D] text-[#C88E2D]" />
-                      <span>{s.rating > 0 ? s.rating.toFixed(1) : '5.0'}</span>
+                <div className="space-y-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="w-12 h-12 rounded-lg bg-forest text-oat flex items-center justify-center font-bold text-lg font-display shrink-0 shadow-2xs overflow-hidden">
+                      {s.logo?.url ? (
+                        <img src={s.logo.url} alt={s.storeName} className="w-full h-full object-cover" />
+                      ) : (
+                        s.storeName?.charAt(0) || 'O'
+                      )}
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-forest/10 text-forest border border-forest/20 flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3 text-forest" /> FSSAI Verified
+                      </span>
+                      <div className="flex items-center gap-1 text-xs font-bold text-[#C88E2D]">
+                        <Star className="w-3 h-3 fill-[#C88E2D] text-[#C88E2D]" />
+                        <span>{s.rating > 0 ? s.rating.toFixed(1) : '5.0'}</span>
+                        <span className="text-[10px] text-ink-subtle font-normal">({s.reviewCount || 0})</span>
+                      </div>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold font-display text-forest">{s.storeName}</h3>
+                    <h3 className="text-base font-bold font-display text-forest group-hover:text-forest-muted transition-colors">
+                      {s.storeName}
+                    </h3>
                     <p className="text-xs text-ink-muted mt-1 line-clamp-2 leading-relaxed">
-                      {s.description || 'Certified regional fruit dehydration producer.'}
+                      {s.description || 'Certified regional fruit dehydration producer specializing in pure solar-drying.'}
                     </p>
                     {s.businessAddress?.city && (
-                      <p className="text-[11px] text-forest font-medium mt-1.5">
-                        📍 {s.businessAddress.city}, {s.businessAddress.state}
+                      <p className="text-[11px] text-forest font-semibold mt-2 flex items-center gap-1">
+                        <span>📍</span>
+                        <span>{s.businessAddress.city}{s.businessAddress.state ? `, ${s.businessAddress.state}` : ''}</span>
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-forest/15 flex items-center justify-between">
-                  <span className="text-xs text-ink-muted">
-                    {s.reviewCount || 0} reviews
+                  <span className="text-[11px] text-ink-muted font-medium">
+                    Orchard Producer
                   </span>
                   <Link
                     to={`/sellers/${s.slug}`}
-                    className="text-xs font-bold text-forest hover:underline inline-flex items-center gap-1"
+                    className="text-xs font-bold text-forest hover:text-forest-dark hover:underline inline-flex items-center gap-1"
                   >
                     View Store <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

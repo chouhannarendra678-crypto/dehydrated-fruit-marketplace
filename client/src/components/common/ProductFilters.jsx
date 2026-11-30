@@ -68,7 +68,7 @@ const ProductFilters = ({
       </div>
 
       {/* Weight Options */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-4 border-t border-forest/10">
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-forest">Weight Tier</h4>
         <div className="grid grid-cols-2 gap-1.5">
           {WEIGHT_OPTIONS.map((w) => (
@@ -89,7 +89,7 @@ const ProductFilters = ({
       </div>
 
       {/* Availability */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-4 border-t border-forest/10">
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-forest">Availability</h4>
         <label className="flex items-center gap-2 cursor-pointer text-xs">
           <input
@@ -103,7 +103,7 @@ const ProductFilters = ({
       </div>
 
       {/* Price Range */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-4 border-t border-forest/10">
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-forest">Price Range (₹)</h4>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <input
@@ -124,7 +124,7 @@ const ProductFilters = ({
       </div>
 
       {/* Health & Nutrition Attributes */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-4 border-t border-forest/10">
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-forest">Diet & Purity</h4>
         <div className="space-y-2 text-xs">
           <label className="flex items-center gap-2 cursor-pointer">
@@ -150,7 +150,7 @@ const ProductFilters = ({
       </div>
 
       {/* Rating */}
-      <div className="space-y-2">
+      <div className="space-y-2 pt-4 border-t border-forest/10">
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-forest">Minimum Rating</h4>
         <div className="flex gap-1.5 text-xs">
           {[4, 3, 2].map((r) => (

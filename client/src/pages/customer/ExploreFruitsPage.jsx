@@ -319,53 +319,65 @@ const ExploreFruitsPage = ({ defaultTab = 'fruits' }) => {
               {sellers.map((s) => (
                 <div
                   key={s._id}
-                  className="p-6 rounded-lg bg-oat-card border border-forest/15 hover:border-forest/40 transition-all flex flex-col justify-between shadow-2xs"
+                  className="rounded-2xl bg-oat-card border border-forest/15 hover:border-forest/40 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between shadow-2xs hover:shadow-card overflow-hidden group"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-md bg-forest text-oat flex items-center justify-center font-bold text-xl shrink-0 overflow-hidden font-display shadow-2xs">
-                        {s.logo?.url ? (
-                          <img src={s.logo.url} alt={s.storeName} className="w-full h-full object-cover" />
-                        ) : (
-                          s.storeName.charAt(0)
-                        )}
+                  <div>
+                    {/* Top Decorative Orchard Provenance Band */}
+                    <div className="bg-forest/5 p-5 pb-4 border-b border-forest/10 flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <div className="w-13 h-13 rounded-xl bg-forest text-oat flex items-center justify-center font-bold text-xl font-display shadow-xs border border-forest-dark/20 shrink-0 overflow-hidden">
+                          {s.logo?.url ? (
+                            <img src={s.logo.url} alt={s.storeName} className="w-full h-full object-cover" />
+                          ) : (
+                            s.storeName?.charAt(0) || 'O'
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-base text-forest font-display truncate group-hover:text-forest-muted transition-colors">
+                            {s.storeName}
+                          </h3>
+                          {s.businessAddress?.city && (
+                            <p className="text-xs text-ink-muted flex items-center gap-1 mt-0.5">
+                              <MapPin className="w-3.5 h-3.5 text-forest shrink-0" />
+                              <span className="truncate">
+                                {s.businessAddress.city}
+                                {s.businessAddress.state ? `, ${s.businessAddress.state}` : ''}
+                              </span>
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-base text-forest font-display truncate">{s.storeName}</h3>
-                        {s.businessAddress?.city && (
-                          <p className="text-xs text-ink-muted flex items-center gap-1 mt-0.5">
-                            <MapPin className="w-3 h-3 text-forest shrink-0" />
-                            <span>
-                              {s.businessAddress.city}
-                              {s.businessAddress.state ? `, ${s.businessAddress.state}` : ''}
-                            </span>
-                          </p>
-                        )}
+
+                      <div className="flex items-center gap-1 text-[#C88E2D] font-bold text-xs shrink-0 bg-oat-light/80 px-2 py-1 rounded-md border border-forest/10">
+                        <Star className="w-3.5 h-3.5 fill-[#C88E2D] text-[#C88E2D]" />
+                        <span>{s.rating > 0 ? s.rating.toFixed(1) : '5.0'}</span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">
-                      {s.description || 'Verified dehydration processor specializing in natural orchard fruits.'}
-                    </p>
+                    {/* Brand Description & Badges */}
+                    <div className="p-5 space-y-3.5">
+                      <p className="text-xs text-ink-muted line-clamp-3 leading-relaxed">
+                        {s.description || 'Verified regional orchard producer specializing in pure solar and hot-air dehydrated fruits without chemical sulfites.'}
+                      </p>
 
-                    <div className="flex items-center gap-3 text-xs pt-1">
-                      {s.isVerified && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-forest/10 text-forest text-[10px] font-bold border border-forest/20">
-                          <ShieldCheck className="w-3 h-3 text-forest" /> FSSAI Certified
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {s.isVerified && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-forest/10 text-forest text-[10px] font-bold border border-forest/20">
+                            <ShieldCheck className="w-3 h-3 text-forest" /> FSSAI Certified
+                          </span>
+                        )}
+                        <span className="text-[10px] text-ink-subtle font-medium bg-oat border border-forest/10 px-2 py-0.5 rounded-sm">
+                          {s.reviewCount || 0} customer reviews
                         </span>
-                      )}
-                      <div className="flex items-center gap-1 text-[#C88E2D] font-bold text-xs ml-auto">
-                        <Star className="w-3.5 h-3.5 fill-[#C88E2D] text-[#C88E2D]" />
-                        <span>{s.rating > 0 ? s.rating.toFixed(1) : '5.0'}</span>
-                        <span className="text-[10px] text-ink-subtle font-normal">({s.reviewCount || 0})</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-5 mt-4 border-t border-forest/15">
+                  {/* Footer Action */}
+                  <div className="p-5 pt-0">
                     <Link to={`/sellers/${s.slug}`} className="block">
-                      <Button variant="outline" size="sm" className="w-full text-xs font-bold">
-                        Visit Orchard Store
+                      <Button variant="outline" size="sm" className="w-full text-xs font-semibold hover:bg-forest hover:text-white transition-colors">
+                        Visit Orchard Store →
                       </Button>
                     </Link>
                   </div>

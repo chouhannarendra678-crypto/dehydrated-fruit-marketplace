@@ -60,26 +60,26 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="group rounded-lg bg-oat-card border border-forest/15 hover:border-forest/40 transition-all duration-150 flex flex-col justify-between overflow-hidden relative shadow-2xs w-full">
+    <div className="group rounded-xl bg-oat-card border border-forest/15 hover:border-forest/40 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden relative shadow-2xs hover:shadow-card w-full">
       {/* Wishlist Button */}
       <button
         type="button"
         onClick={handleToggleWishlist}
-        className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-oat-light/95 border border-forest/15 text-ink-muted hover:text-tomato hover:border-tomato/40 transition-colors shadow-2xs"
+        className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded-full bg-oat-card/90 backdrop-blur-xs border border-forest/15 text-ink-muted hover:text-tomato hover:scale-110 active:scale-95 transition-all shadow-2xs"
         aria-label="Save to Wishlist"
       >
         <Heart
-          className={`w-3.5 h-3.5 ${
+          className={`w-3.5 h-3.5 transition-colors ${
             isWishlisted ? 'fill-tomato text-tomato' : 'text-ink-muted hover:text-tomato'
           }`}
         />
       </button>
 
       <div>
-        {/* Fixed Compact Image Container */}
+        {/* Dominant Image Container with Aspect Ratio */}
         <Link
           to={`/products/${product.slug}`}
-          className="block relative h-32 sm:h-36 w-full overflow-hidden bg-oat-dark/20 border-b border-forest/10 shrink-0"
+          className="block relative aspect-[4/3] w-full overflow-hidden bg-oat-dark/20 border-b border-forest/10 shrink-0"
         >
           <img
             src={thumbnail}
@@ -88,19 +88,19 @@ const ProductCard = ({ product }) => {
               e.target.onerror = null;
               e.target.src = FALLBACK_IMAGE;
             }}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
           />
           {!product.addedSugar && (
-            <span className="absolute bottom-1.5 left-1.5 text-[9px] font-semibold tracking-wide px-1.5 py-0.5 rounded-xs bg-forest/90 text-oat backdrop-blur-2xs">
+            <span className="absolute bottom-2 left-2 text-[9px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-xs bg-forest/90 text-oat backdrop-blur-xs shadow-2xs">
               Zero Added Sugar
             </span>
           )}
         </Link>
 
-        {/* Content */}
-        <div className="p-2.5 sm:p-3 space-y-1">
-          {/* Seller Tag & Rating */}
+        {/* Product Information Hierarchy */}
+        <div className="p-3 sm:p-3.5 space-y-1.5">
+          {/* Brand Tag & Rating */}
           <div className="flex items-center justify-between text-[11px] text-ink-muted">
             <Link
               to={seller.slug ? `/sellers/${seller.slug}` : '#'}
@@ -117,18 +117,21 @@ const ProductCard = ({ product }) => {
 
           {/* Product Title */}
           <Link to={`/products/${product.slug}`} className="block">
-            <h3 className="font-bold text-xs sm:text-sm text-forest group-hover:text-forest-dark transition-colors line-clamp-1 leading-snug" title={product.name}>
+            <h3
+              className="font-bold text-xs sm:text-sm text-forest group-hover:text-forest-muted transition-colors line-clamp-1 leading-snug font-display"
+              title={product.name}
+            >
               {product.name}
             </h3>
           </Link>
 
           {/* Weight variant chip */}
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-[9px] font-semibold text-forest bg-oat-dark/60 border border-forest/10 px-1.5 py-0.5 rounded-xs">
+            <span className="text-[10px] font-semibold text-forest bg-forest/5 border border-forest/15 px-1.5 py-0.5 rounded-xs">
               {defaultVariant.weight}
             </span>
             {product.variants?.length > 1 && (
-              <span className="text-[9px] text-ink-muted truncate">
+              <span className="text-[10px] text-ink-muted truncate">
                 +{product.variants.length - 1} options
               </span>
             )}
@@ -137,7 +140,7 @@ const ProductCard = ({ product }) => {
       </div>
 
       {/* Footer / Price & Add to Cart */}
-      <div className="p-2.5 sm:p-3 pt-0 border-t border-forest/10 mt-1 flex items-center justify-between gap-1.5">
+      <div className="p-3 sm:p-3.5 pt-0 border-t border-forest/10 mt-1 flex items-center justify-between gap-1.5">
         <div className="min-w-0">
           <span className="text-[8px] text-ink-muted block uppercase tracking-wider font-semibold">Starts at</span>
           <ProductPrice price={defaultVariant.price} mrp={defaultVariant.mrp} size="sm" />
@@ -146,7 +149,7 @@ const ProductCard = ({ product }) => {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-forest hover:bg-forest-dark text-white shadow-2xs transition-colors active:translate-y-px shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md bg-forest hover:bg-forest-dark text-white shadow-2xs hover:shadow-xs active:scale-95 transition-all shrink-0 cursor-pointer"
         >
           <ShoppingBag className="w-3 h-3" />
           <span>Add</span>
