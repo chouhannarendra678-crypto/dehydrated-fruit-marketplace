@@ -174,21 +174,14 @@ const Navbar = () => {
               Wishlist ({wishlistCount})
             </Link>
 
-            {/* Quick Mobile Register / Sign In */}
-            <div className="pt-2 border-t border-forest/10 flex items-center gap-2 xs:hidden">
+            {/* Quick Mobile Sign In */}
+            <div className="pt-2 border-t border-forest/10">
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center py-2 text-xs font-semibold rounded-md border border-forest/20 text-forest bg-oat-light hover:bg-forest hover:text-white transition-colors"
+                className="w-full block text-center py-2 text-xs font-semibold rounded-md bg-forest text-white hover:bg-forest-dark transition-colors shadow-2xs"
               >
                 Sign In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center py-2 text-xs font-semibold rounded-md bg-forest text-white hover:bg-forest-dark transition-colors shadow-2xs"
-              >
-                Register
               </Link>
             </div>
           </nav>
