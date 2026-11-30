@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -35,8 +35,22 @@ const HomePage = () => {
   const products = prodData?.data?.products || [];
   const featuredSellers = sellersData?.data?.sellers || [];
 
-  // Spotlight product for hero composition
-  const spotlightProduct = featuredProducts[0] || products[0] || null;
+  // Spotlight state & cycling for hero composition
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+
+  // Combine available products for hero spotlight cycling
+  const spotlightList = featuredProducts.length > 0 ? featuredProducts : products;
+
+  // Auto-cycle the spotlight product & image every 2 seconds
+  useEffect(() => {
+    if (!spotlightList || spotlightList.length <= 1) return;
+    const interval = setInterval(() => {
+      setSpotlightIndex((prev) => (prev + 1) % spotlightList.length);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [spotlightList]);
+
+  const spotlightProduct = spotlightList.length > 0 ? spotlightList[spotlightIndex % spotlightList.length] : null;
 
   // Duplicate items to guarantee a seamless infinite marquee loop
   const baseList = featuredProducts.length > 0 && featuredProducts.length < 6
@@ -126,66 +140,94 @@ const HomePage = () => {
           {/* Right Column: Editorial Product Provenance Showcase */}
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-2xl bg-oat-card border border-forest/15 p-4 sm:p-5 shadow-card overflow-hidden group">
-              {/* Provenance Header */}
+              {/* Provenance Header with Live Cycling Pulse */}
               <div className="flex items-center justify-between pb-3 border-b border-forest/10">
                 <div className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-tomato" />
+                  <Sparkles className="w-3.5 h-3.5 text-tomato animate-pulse" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-forest font-display">
                     Harvest Spotlight
                   </span>
                 </div>
-                <span className="text-[10px] font-semibold text-forest bg-forest/10 border border-forest/15 px-2 py-0.5 rounded-full">
-                  Solar-Dried at 48°C
-                </span>
-              </div>
-
-              {/* Showcase Image with Badge */}
-              <div className="relative aspect-[4/3] rounded-xl overflow-hidden mt-3 bg-oat-light border border-forest/10">
-                <img
-                  src={
-                    spotlightProduct?.images?.[0]?.url ||
-                    'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80'
-                  }
-                  alt={spotlightProduct?.name || 'Sun-Dried Natural Fruit'}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-104"
-                />
-                <div className="absolute top-2.5 left-2.5 bg-forest/90 text-oat text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm backdrop-blur-xs shadow-xs">
-                  Zero Added Sugar
-                </div>
-              </div>
-
-              {/* Showcase Details */}
-              <div className="pt-3.5 space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-ink-muted font-medium">
-                    {spotlightProduct?.seller?.storeName || 'Certified Regional Orchard'}
+                <div className="flex items-center gap-2">
+                  <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-forest/80 bg-forest/5 px-2 py-0.5 rounded-full border border-forest/10">
+                    <span className="w-1.5 h-1.5 rounded-full bg-tomato animate-ping"></span>
+                    <span>2s Rotation</span>
                   </span>
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#C88E2D]">
-                    <Star className="w-3 h-3 fill-[#C88E2D]" />
-                    <span>5.0</span>
+                  <span className="text-[10px] font-semibold text-forest bg-forest/10 border border-forest/15 px-2 py-0.5 rounded-full">
+                    Solar-Dried at 48°C
+                  </span>
+                </div>
+              </div>
+
+              {/* Showcase Image & Details (Keyed with spotlightIndex for smooth crossfade transition) */}
+              <div
+                key={spotlightProduct?._id || spotlightIndex}
+                className="transition-all duration-300 ease-out animate-in fade-in"
+              >
+                {/* Showcase Image with Badge */}
+                <div className="relative aspect-[4/3] rounded-xl overflow-hidden mt-3 bg-oat-light border border-forest/10">
+                  <img
+                    src={
+                      spotlightProduct?.images?.[0]?.url ||
+                      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80'
+                    }
+                    alt={spotlightProduct?.name || 'Sun-Dried Natural Fruit'}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-104"
+                  />
+                  <div className="absolute top-2.5 left-2.5 bg-forest/90 text-oat text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm backdrop-blur-xs shadow-xs">
+                    {spotlightProduct?.addedSugar ? 'Natural Sweetener' : 'Zero Added Sugar'}
                   </div>
+
+                  {/* Cycling dot indicators */}
+                  {spotlightList.length > 1 && (
+                    <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 bg-forest-deep/60 backdrop-blur-xs px-2 py-1 rounded-full">
+                      {spotlightList.slice(0, 8).map((_, idx) => (
+                        <span
+                          key={idx}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            idx === (spotlightIndex % Math.min(spotlightList.length, 8))
+                              ? 'bg-oat w-3.5'
+                              : 'bg-oat/40 w-1.5'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <h3 className="font-bold text-sm sm:text-base font-display text-forest line-clamp-1">
-                  {spotlightProduct?.name || 'Sun-Dried Natural Orchard Harvest'}
-                </h3>
-
-                <div className="flex items-center justify-between pt-1 border-t border-forest/10">
-                  <div>
-                    <span className="text-[9px] text-ink-muted uppercase tracking-wider block font-semibold">
-                      Producer Batch
+                {/* Showcase Details */}
+                <div className="pt-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-ink-muted font-medium">
+                      {spotlightProduct?.seller?.storeName || 'Certified Regional Orchard'}
                     </span>
-                    <span className="text-xs font-bold text-forest">
-                      From ₹{spotlightProduct?.minPrice || 140}
-                    </span>
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-[#C88E2D]">
+                      <Star className="w-3 h-3 fill-[#C88E2D]" />
+                      <span>{spotlightProduct?.rating > 0 ? spotlightProduct.rating.toFixed(1) : '5.0'}</span>
+                    </div>
                   </div>
-                  <Link
-                    to={spotlightProduct ? `/products/${spotlightProduct.slug}` : '/explore'}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:text-forest-dark hover:underline"
-                  >
-                    <span>View Product</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+
+                  <h3 className="font-bold text-sm sm:text-base font-display text-forest line-clamp-1">
+                    {spotlightProduct?.name || 'Sun-Dried Natural Orchard Harvest'}
+                  </h3>
+
+                  <div className="flex items-center justify-between pt-1 border-t border-forest/10">
+                    <div>
+                      <span className="text-[9px] text-ink-muted uppercase tracking-wider block font-semibold">
+                        Producer Batch
+                      </span>
+                      <span className="text-xs font-bold text-forest">
+                        From ₹{spotlightProduct?.minPrice || 140}
+                      </span>
+                    </div>
+                    <Link
+                      to={spotlightProduct ? `/products/${spotlightProduct.slug}` : '/explore'}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:text-forest-dark hover:underline"
+                    >
+                      <span>View Product</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
