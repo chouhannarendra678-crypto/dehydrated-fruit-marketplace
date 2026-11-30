@@ -6,6 +6,7 @@ export default {
   ],
   theme: {
     screens: {
+      'xs': '420px',
       'sm': '640px',
       'md': '768px',
       'tablet': '1024px',

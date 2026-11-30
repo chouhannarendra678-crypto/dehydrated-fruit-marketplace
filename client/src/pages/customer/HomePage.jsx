@@ -68,46 +68,46 @@ const HomePage = () => {
   return (
     <div className="space-y-8 sm:space-y-10 py-1">
       {/* 1. SIMPLE EDITORIAL MARKETPLACE HERO */}
-      <section className="pt-2 pb-2 max-w-3xl space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest/10 border border-forest/15 text-forest text-xs font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-tomato"></span>
-          <span>100% Sun &amp; Solar-Dried • Pure Harvest</span>
+      <section className="pt-2 pb-2 max-w-3xl space-y-3.5 sm:space-y-4 w-full">
+        <div className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-forest/10 border border-forest/15 text-forest text-[11px] sm:text-xs font-semibold max-w-full truncate">
+          <span className="w-1.5 h-1.5 rounded-full bg-tomato shrink-0"></span>
+          <span className="truncate">100% Sun &amp; Solar-Dried • Pure Harvest</span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-forest tracking-tight leading-[1.15]">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-display font-bold text-forest tracking-tight leading-[1.15] break-words">
           Pure Harvest. Naturally Concentrated.
         </h1>
 
-        <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+        <p className="text-xs sm:text-sm md:text-base text-ink-muted leading-relaxed">
           Wholesome solar-dried fruits from verified regional growers across India.
           Slow-dehydrated to lock in natural flavor and nutrition — with zero added sugar and zero preservatives.
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
           <Link to="/explore">
-            <Button size="md" variant="primary" className="gap-2 font-semibold shadow-2xs">
+            <Button size="md" variant="primary" className="gap-2 font-semibold shadow-2xs text-xs sm:text-sm">
               <span>Explore All Fruits</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
           <Link to="/brands">
-            <Button size="md" variant="outline" className="gap-2 font-medium">
+            <Button size="md" variant="outline" className="gap-2 font-medium text-xs sm:text-sm">
               <span>Meet The Growers</span>
             </Button>
           </Link>
         </div>
 
         {/* Minimal inline trust notes */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs text-ink-muted">
-          <span className="flex items-center gap-1.5 font-medium text-forest">
+        <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1.5 pt-2 text-[11px] sm:text-xs text-ink-muted">
+          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
             Zero Refined Sugar
           </span>
-          <span className="flex items-center gap-1.5 font-medium text-forest">
+          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
             FSSAI Certified Orchards
           </span>
-          <span className="flex items-center gap-1.5 font-medium text-forest">
+          <span className="flex items-center gap-1.5 font-medium text-forest whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-forest/60"></span>
             Unified Multi-Vendor Cart
           </span>
@@ -118,16 +118,16 @@ const HomePage = () => {
       <hr className="border-forest/10" />
 
       {/* 2. COMPACT DISCOVERY WITH FEATURED PRODUCT MARQUEE */}
-      <section className="space-y-5">
+      <section className="space-y-4 sm:space-y-5 w-full max-w-full overflow-hidden">
         {/* Top Copy */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-1">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-forest/10 text-forest text-[11px] font-bold border border-forest/15">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pt-1">
+          <div className="space-y-1.5 max-w-2xl min-w-0">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-forest/10 text-forest text-[10px] sm:text-[11px] font-bold border border-forest/15">
               <span className="w-1.5 h-1.5 rounded-full bg-tomato"></span>
               <span>Curated Multi-Vendor Marketplace</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-forest tracking-tight leading-tight">
+            <h2 className="text-xl sm:text-3xl lg:text-4xl font-display font-bold text-forest tracking-tight leading-tight">
               Dehydrated fruits, ready to explore.
             </h2>
 
@@ -187,7 +187,7 @@ const HomePage = () => {
         {featuredLoading ? (
           <Loader message="Loading featured fruits..." />
         ) : marqueeList.length === 0 ? null : (
-          <div className="overflow-hidden py-1.5 -mx-1 px-1 relative group">
+          <div className="overflow-hidden py-1.5 relative group w-full max-w-full">
             <div
               className={`flex items-stretch gap-3 sm:gap-4 w-max ${
                 marqueeDirection === 'reverse' ? 'animate-marquee-reverse' : 'animate-marquee'

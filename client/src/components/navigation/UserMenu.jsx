@@ -29,16 +29,16 @@ const UserMenu = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <Link
           to="/login"
-          className="text-xs font-semibold text-forest hover:text-forest-dark px-2.5 py-1.5 transition-colors"
+          className="text-xs font-semibold text-forest hover:text-forest-dark px-2 py-1 rounded transition-colors whitespace-nowrap"
         >
           Sign In
         </Link>
         <Link
           to="/register"
-          className="text-xs font-semibold bg-forest hover:bg-forest-dark text-white px-3 py-1.5 rounded-md shadow-2xs transition-colors"
+          className="hidden xs:inline-flex text-xs font-semibold bg-forest hover:bg-forest-dark text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md shadow-2xs transition-colors whitespace-nowrap"
         >
           Register
         </Link>
