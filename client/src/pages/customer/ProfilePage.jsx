@@ -1,25 +1,31 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { User, Mail, Phone, Calendar, ShieldCheck, LogOut } from 'lucide-react';
-import { selectCurrentUser, logout } from '../../redux/slices/authSlice';
+import { selectCurrentUser } from '../../redux/slices/authSlice';
+import { ROLES } from '../../constants/roles';
 import Button from '../../components/common/Button';
-import { useNavigate } from 'react-router-dom';
+import LogoutConfirmDialog from '../../components/auth/LogoutConfirmDialog';
 
 const ProfilePage = () => {
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const user = useSelector(selectCurrentUser);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const handleLogout = () => {
-    dispatch(logout());
-    navigate('/login');
+    setShowLogoutConfirm(true);
   };
+
+  const profileTitle =
+    user?.role === ROLES.ADMIN
+      ? 'Super Admin Account Profile'
+      : user?.role === ROLES.SELLER
+        ? 'Seller Account Profile'
+        : 'Customer Account Profile';
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 py-2">
       <div className="pb-4 border-b border-forest/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-forest">Customer Account Profile</h1>
+          <h1 className="text-2xl font-bold font-display text-forest">{profileTitle}</h1>
           <p className="text-xs text-ink-muted mt-1">
             Manage your personal credentials, contact info, and security.
           </p>
@@ -89,6 +95,12 @@ const ProfilePage = () => {
           </div>
         </div>
       </div>
+
+      <LogoutConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        redirectToLogin
+      />
     </div>
   );
 };

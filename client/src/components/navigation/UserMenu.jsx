@@ -1,14 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, LayoutDashboard, ShoppingBag, Heart, Settings, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { selectCurrentUser, selectIsAuthenticated, logout } from '../../redux/slices/authSlice';
+import { useSelector } from 'react-redux';
+import { selectCurrentUser, selectIsAuthenticated } from '../../redux/slices/authSlice';
 import { ROLES } from '../../constants/roles';
+import LogoutConfirmDialog from '../auth/LogoutConfirmDialog';
 
 const UserMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const menuRef = useRef(null);
-  const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
 
@@ -23,8 +24,8 @@ const UserMenu = () => {
   }, []);
 
   const handleLogout = () => {
-    dispatch(logout());
     setIsOpen(false);
+    setShowLogoutConfirm(true);
   };
 
   if (!isAuthenticated) {
@@ -94,23 +95,27 @@ const UserMenu = () => {
               </Link>
             )}
 
-            <Link
-              to="/orders"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-forest hover:bg-oat"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-forest/70" />
-              My Orders
-            </Link>
+            {role === ROLES.CUSTOMER && (
+              <>
+                <Link
+                  to="/orders"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-forest hover:bg-oat"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 text-forest/70" />
+                  My Orders
+                </Link>
 
-            <Link
-              to="/wishlist"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-forest hover:bg-oat"
-            >
-              <Heart className="w-3.5 h-3.5 text-forest/70" />
-              Wishlist
-            </Link>
+                <Link
+                  to="/wishlist"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium text-forest hover:bg-oat"
+                >
+                  <Heart className="w-3.5 h-3.5 text-forest/70" />
+                  Wishlist
+                </Link>
+              </>
+            )}
 
             <Link
               to="/profile"
@@ -134,6 +139,11 @@ const UserMenu = () => {
           </div>
         </div>
       )}
+
+      <LogoutConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+      />
     </div>
   );
 };

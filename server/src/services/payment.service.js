@@ -193,21 +193,31 @@ class PaymentService {
   }
 
   /**
-   * Handle payment failure reported by client or webhook
+   * Handle payment failure reported by authenticated order owner
    */
-  async handlePaymentFailure({ razorpayOrderId, razorpayPaymentId, reason }) {
+  async handlePaymentFailure(customerId, { razorpayOrderId, razorpayPaymentId, reason }) {
     const payment = await Payment.findOne({ razorpayOrderId });
-    if (payment) {
-      payment.paymentStatus = PAYMENT_STATUS.FAILED;
-      payment.failedAt = new Date();
-      payment.failureReason = reason || 'Payment failed or cancelled by user';
-      if (razorpayPaymentId) payment.razorpayPaymentId = razorpayPaymentId;
-      await payment.save();
-
-      await Order.findByIdAndUpdate(payment.order, {
-        paymentStatus: PAYMENT_STATUS.FAILED,
-      });
+    if (!payment) {
+      const error = new Error('Payment record for this order was not found');
+      error.statusCode = 404;
+      throw error;
     }
+
+    if (payment.customer.toString() !== customerId.toString()) {
+      const error = new Error('Unauthorized payment update attempt');
+      error.statusCode = 403;
+      throw error;
+    }
+
+    payment.paymentStatus = PAYMENT_STATUS.FAILED;
+    payment.failedAt = new Date();
+    payment.failureReason = reason || 'Payment failed or cancelled by user';
+    if (razorpayPaymentId) payment.razorpayPaymentId = razorpayPaymentId;
+    await payment.save();
+
+    await Order.findByIdAndUpdate(payment.order, {
+      paymentStatus: PAYMENT_STATUS.FAILED,
+    });
 
     return { success: true, message: 'Payment marked as failed' };
   }

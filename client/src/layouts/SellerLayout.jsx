@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { Outlet, NavLink, Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   LayoutDashboard,
   Package,
@@ -16,17 +16,16 @@ import {
   X,
   ExternalLink,
 } from 'lucide-react';
-import { logout, selectCurrentUser } from '../redux/slices/authSlice';
+import { selectCurrentUser } from '../redux/slices/authSlice';
+import LogoutConfirmDialog from '../components/auth/LogoutConfirmDialog';
 
 const SellerLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const user = useSelector(selectCurrentUser);
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const handleLogout = () => {
-    dispatch(logout());
-    navigate('/login');
+    setShowLogoutConfirm(true);
   };
 
   const navItems = [
@@ -157,6 +156,12 @@ const SellerLayout = () => {
           <Outlet />
         </main>
       </div>
+
+      <LogoutConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        redirectToLogin
+      />
     </div>
   );
 };

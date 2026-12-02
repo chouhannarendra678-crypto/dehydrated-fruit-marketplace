@@ -1,23 +1,33 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import AppRoutes from './routes/AppRoutes';
-import { selectIsAuthenticated, updateUser } from './redux/slices/authSlice';
+import {
+  selectCurrentUser,
+  selectIsAuthenticated,
+  updateUser,
+} from './redux/slices/authSlice';
 import { useGetMeQuery } from './services/authApi';
 
 function App() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
-  
+
   // Revalidate profile if authenticated
   const { data: meData } = useGetMeQuery(undefined, {
     skip: !isAuthenticated,
   });
 
   useEffect(() => {
-    if (meData?.data?.user) {
-      dispatch(updateUser(meData.data.user));
+    const fetchedUser = meData?.data?.user;
+    if (
+      isAuthenticated &&
+      fetchedUser &&
+      (!currentUser?._id || fetchedUser._id === currentUser._id)
+    ) {
+      dispatch(updateUser(fetchedUser));
     }
-  }, [meData, dispatch]);
+  }, [isAuthenticated, meData, currentUser?._id, dispatch]);
 
   return (
     <div className="min-h-screen bg-oat text-ink">

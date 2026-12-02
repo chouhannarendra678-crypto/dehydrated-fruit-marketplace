@@ -1,25 +1,31 @@
 const Seller = require('../models/seller.model');
 const User = require('../models/user.model');
-const { SELLER_STATUS } = require('../constants/roles.constants');
+const { ROLES, SELLER_STATUS } = require('../constants/roles.constants');
 
 class SellerService {
   /**
    * Fetch current seller's complete profile
    */
   async getSellerProfile(userId) {
+    const user = await User.findById(userId);
+    if (!user) {
+      const error = new Error('User not found');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    if (user.role !== ROLES.SELLER) {
+      const error = new Error('Only seller accounts can access a seller profile');
+      error.statusCode = 403;
+      throw error;
+    }
+
     let seller = await Seller.findOne({ user: userId }).populate(
       'user',
       'name email phone role avatar'
     );
 
     if (!seller) {
-      const user = await User.findById(userId);
-      if (!user) {
-        const error = new Error('User not found');
-        error.statusCode = 404;
-        throw error;
-      }
-
       const storeName = user.storeName || `${user.name}'s Fruit Store`;
       const slug = await Seller.generateSlug(storeName);
 

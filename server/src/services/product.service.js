@@ -359,7 +359,7 @@ class ProductService {
   async getProductBySlug(slug, user = null) {
     const product = await Product.findOne({ slug })
       .populate('category', 'name slug')
-      .populate('seller', 'storeName slug rating reviewCount isVerified logo businessAddress')
+      .populate('seller', 'user storeName slug rating reviewCount isVerified logo businessAddress')
       .populate('variants');
 
     if (!product) {

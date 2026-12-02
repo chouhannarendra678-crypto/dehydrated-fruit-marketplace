@@ -6,7 +6,7 @@ import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import { useLoginMutation } from '../../services/authApi';
 import { setCredentials } from '../../redux/slices/authSlice';
-import { ROLES } from '../../constants/roles';
+import { getSafePostLoginRoute } from '../../constants/roles';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -25,20 +25,13 @@ const LoginPage = () => {
     setErrorMessage('');
 
     try {
-      const response = await login({ email, password }).unwrap();
+      const response = await login({ email: email.trim(), password }).unwrap();
       const { user, token } = response.data;
       dispatch(setCredentials({ user, token }));
 
-      // Role-based or intended destination redirect
-      if (from) {
-        navigate(from, { replace: true });
-      } else if (user.role === ROLES.ADMIN) {
-        navigate('/admin/dashboard', { replace: true });
-      } else if (user.role === ROLES.SELLER) {
-        navigate('/seller/dashboard', { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
+      // Role-safe destination redirect (prevents cross-role redirect hijacking)
+      const targetRoute = getSafePostLoginRoute(user.role, from);
+      navigate(targetRoute, { replace: true });
     } catch (err) {
       setErrorMessage(
         err?.data?.message || 'Failed to sign in. Please verify your credentials.'

@@ -1,7 +1,12 @@
 const crypto = require('crypto');
 const User = require('../models/user.model');
 const OtpVerification = require('../models/otp.model');
-const { sendEmail, buildOtpEmailTemplate } = require('../utils/sendEmail');
+const env = require('../config/env.config');
+const {
+  sendEmail,
+  buildOtpEmailTemplate,
+  buildPasswordResetEmailTemplate,
+} = require('../utils/sendEmail');
 const { ROLES, SELLER_STATUS } = require('../constants/roles.constants');
 
 const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
@@ -192,7 +197,8 @@ class AuthService {
    * Authenticate a user with email and password
    */
   async loginUser({ email, password }) {
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
     if (!user) {
       const error = new Error('Invalid email or password');
       error.statusCode = 401;
@@ -231,10 +237,11 @@ class AuthService {
    * Initiate forgot password flow
    */
   async forgotPassword(email) {
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const normalizedEmail = String(email).toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       // Don't leak registered status, return standard confirmation
-      return { message: 'If that email address is registered, password reset instructions have been generated.' };
+      return { message: 'If that email address is registered, password reset instructions have been sent.' };
     }
 
     const resetRawToken = crypto.randomBytes(32).toString('hex');
@@ -246,9 +253,29 @@ class AuthService {
 
     await user.save({ validateBeforeSave: false });
 
+    const resetUrl = `${env.CLIENT_URL.replace(/\/$/, '')}/reset-password/${resetRawToken}`;
+    const { htmlContent, textContent } = buildPasswordResetEmailTemplate({
+      resetUrl,
+      recipientName: user.name,
+    });
+
+    try {
+      await sendEmail({
+        toEmail: user.email,
+        toName: user.name,
+        subject: 'Reset your DehydratedFruits password',
+        htmlContent,
+        textContent,
+      });
+    } catch (err) {
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpires = undefined;
+      await user.save({ validateBeforeSave: false });
+      throw err;
+    }
+
     return {
-      message: 'If that email address is registered, password reset instructions have been generated.',
-      resetToken: resetRawToken, // Exposed in development/foundation response
+      message: 'If that email address is registered, password reset instructions have been sent.',
     };
   }
 

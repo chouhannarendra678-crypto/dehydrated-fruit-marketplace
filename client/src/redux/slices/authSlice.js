@@ -9,10 +9,27 @@ const getInitialUser = () => {
   }
 };
 
+const getInitialAuth = () => {
+  const token = localStorage.getItem('token') || null;
+  const user = token ? getInitialUser() : null;
+  if (token && !user) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    return { user: null, token: null, isAuthenticated: false };
+  }
+  return {
+    user,
+    token,
+    isAuthenticated: Boolean(token && user),
+  };
+};
+
+const initialAuth = getInitialAuth();
+
 const initialState = {
-  user: getInitialUser(),
-  token: localStorage.getItem('token') || null,
-  isAuthenticated: Boolean(localStorage.getItem('token')),
+  user: initialAuth.user,
+  token: initialAuth.token,
+  isAuthenticated: initialAuth.isAuthenticated,
   loading: false,
 };
 

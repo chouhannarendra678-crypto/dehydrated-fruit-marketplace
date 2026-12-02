@@ -50,7 +50,7 @@ const verifyPayment = asyncHandler(async (req, res) => {
 const handlePaymentFailure = asyncHandler(async (req, res) => {
   const { razorpayOrderId, razorpayPaymentId, reason } = req.body;
 
-  const result = await paymentService.handlePaymentFailure({
+  const result = await paymentService.handlePaymentFailure(req.user._id, {
     razorpayOrderId,
     razorpayPaymentId,
     reason,

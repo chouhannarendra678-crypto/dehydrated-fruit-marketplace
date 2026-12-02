@@ -11,6 +11,7 @@ import AuthLayout from '../layouts/AuthLayout';
 import ProtectedRoute from './ProtectedRoute';
 import SellerRoute from './SellerRoute';
 import AdminRoute from './AdminRoute';
+import GuestRoute from './GuestRoute';
 
 // Customer Pages
 import HomePage from '../pages/customer/HomePage';
@@ -112,9 +113,30 @@ const AppRoutes = () => {
 
       {/* Auth Routes in AuthLayout */}
       <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/seller/register" element={<SellerRegisterPage />} />
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <LoginPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <RegisterPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/seller/register"
+          element={
+            <GuestRoute>
+              <SellerRegisterPage />
+            </GuestRoute>
+          }
+        />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
       </Route>

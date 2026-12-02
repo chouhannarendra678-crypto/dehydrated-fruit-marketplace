@@ -6,10 +6,16 @@ import SearchBar from './SearchBar';
 import CartIcon from './CartIcon';
 import UserMenu from './UserMenu';
 import { selectWishlistCount } from '../../redux/slices/wishlistSlice';
+import { selectCurrentUser, selectIsAuthenticated } from '../../redux/slices/authSlice';
+import { getDefaultRouteForRole } from '../../constants/roles';
+import LogoutConfirmDialog from '../auth/LogoutConfirmDialog';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const wishlistCount = useSelector(selectWishlistCount);
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+  const user = useSelector(selectCurrentUser);
   const location = useLocation();
 
   const searchParams = new URLSearchParams(location.search);
@@ -157,19 +163,48 @@ const Navbar = () => {
               Wishlist ({wishlistCount})
             </Link>
 
-            {/* Quick Mobile Sign In */}
-            <div className="pt-2 border-t border-forest/10">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full block text-center py-2 text-xs font-semibold rounded-md bg-forest text-white hover:bg-forest-dark transition-colors shadow-2xs"
-              >
-                Sign In
-              </Link>
+            {/* Quick Mobile Auth Action */}
+            <div className="pt-2 border-t border-forest/10 space-y-2">
+              {!isAuthenticated ? (
+                <Link
+                  to="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full block text-center py-2 text-xs font-semibold rounded-md bg-forest text-white hover:bg-forest-dark transition-colors shadow-2xs"
+                >
+                  Sign In
+                </Link>
+              ) : (
+                <>
+                  {user?.role && user.role !== 'CUSTOMER' && (
+                    <Link
+                      to={getDefaultRouteForRole(user.role)}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full block text-center py-2 text-xs font-semibold rounded-md bg-forest text-white hover:bg-forest-dark transition-colors shadow-2xs"
+                    >
+                      {user.role === 'ADMIN' ? 'Admin Dashboard' : 'Seller Dashboard'}
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setShowLogoutConfirm(true);
+                    }}
+                    className="w-full py-2 text-xs font-semibold rounded-md border border-tomato/30 text-tomato hover:bg-tomato/10 transition-colors"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              )}
             </div>
           </nav>
         </div>
       )}
+
+      <LogoutConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+      />
     </header>
   );
 };

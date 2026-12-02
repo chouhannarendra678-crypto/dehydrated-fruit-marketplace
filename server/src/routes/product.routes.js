@@ -15,15 +15,20 @@ const {
   validateProductStatusUpdate,
 } = require('../validators/product.validator');
 const authenticate = require('../middleware/auth.middleware');
+const { optionalAuthenticate } = require('../middleware/auth.middleware');
 const authorizeRoles = require('../middleware/role.middleware');
-const { isSeller, isApprovedSeller } = require('../middleware/seller.middleware');
+const {
+  isSeller,
+  isApprovedSeller,
+  isApprovedSellerOrAdmin,
+} = require('../middleware/seller.middleware');
 const { ROLES } = require('../constants/roles.constants');
 
 const router = express.Router();
 
-// Public product exploration & details
+// Public product exploration & details (optional auth lets owner seller or admin preview pending products)
 router.get('/', getPublicProducts);
-router.get('/:slug', getProductBySlug);
+router.get('/:slug', optionalAuthenticate, getProductBySlug);
 
 // Seller endpoints (Gated by isSeller and isApprovedSeller)
 router.post(
@@ -45,8 +50,7 @@ router.get(
 router.put(
   '/:id',
   authenticate,
-  isSeller,
-  isApprovedSeller,
+  isApprovedSellerOrAdmin,
   validateProductInput,
   updateProduct
 );
@@ -54,8 +58,7 @@ router.put(
 router.delete(
   '/:id',
   authenticate,
-  isSeller,
-  isApprovedSeller,
+  isApprovedSellerOrAdmin,
   deleteProduct
 );
 

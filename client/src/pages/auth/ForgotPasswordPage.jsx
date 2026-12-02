@@ -9,7 +9,6 @@ const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [successInfo, setSuccessInfo] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [resetToken, setResetToken] = useState(null);
 
   const [forgotPassword, { isLoading }] = useForgotPasswordMutation();
 
@@ -19,11 +18,8 @@ const ForgotPasswordPage = () => {
     setSuccessInfo('');
 
     try {
-      const response = await forgotPassword({ email }).unwrap();
-      setSuccessInfo(response.message || 'Password reset instructions generated.');
-      if (response.data?.resetToken) {
-        setResetToken(response.data.resetToken);
-      }
+      const response = await forgotPassword({ email: email.trim() }).unwrap();
+      setSuccessInfo(response.message || 'Password reset instructions sent.');
     } catch (err) {
       setErrorMessage(
         err?.data?.message || 'Failed to request password reset. Please try again.'
@@ -46,11 +42,6 @@ const ForgotPasswordPage = () => {
             <CheckCircle2 className="w-4 h-4 text-forest" />
             <span>{successInfo}</span>
           </div>
-          {resetToken && (
-            <p className="text-[11px] text-forest bg-oat p-2 rounded border border-forest/15 font-mono break-all">
-              Dev/Test Token: {resetToken}
-            </p>
-          )}
         </div>
       )}
 

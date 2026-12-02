@@ -96,7 +96,52 @@ const buildOtpEmailTemplate = ({ otp, recipientName = '', isSeller = false }) =>
   return { htmlContent, textContent };
 };
 
+/**
+ * Build branded Password Reset email HTML & text
+ */
+const buildPasswordResetEmailTemplate = ({ resetUrl, recipientName = '' }) => {
+  const greeting = recipientName ? `Hi ${recipientName},` : 'Hello,';
+
+  const htmlContent = `
+    <div style="background-color:#EEE5D4;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;color:#16231C;">
+      <div style="max-width:520px;margin:0 auto;background-color:#FAF7F0;border:1px solid #D6C8AF;border-radius:12px;overflow:hidden;">
+        <div style="background-color:#1D4A35;padding:20px 24px;color:#EEE5D4;">
+          <h1 style="margin:0;font-size:20px;letter-spacing:-0.3px;">
+            <span style="color:#F2462E;">D</span>F &nbsp;DehydratedFruits
+          </h1>
+          <p style="margin:4px 0 0;font-size:12px;opacity:0.85;">
+            Account Password Recovery
+          </p>
+        </div>
+        <div style="padding:28px 24px;">
+          <p style="margin:0 0 12px;font-size:14px;">${greeting}</p>
+          <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#4A5550;">
+            We received a request to reset your DehydratedFruits account password. Click the button below to choose a new password.
+          </p>
+          <div style="text-align:center;margin:24px 0;">
+            <a href="${resetUrl}" style="display:inline-block;background-color:#1D4A35;color:#EEE5D4;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:8px;font-size:14px;">
+              Reset Password
+            </a>
+          </div>
+          <p style="margin:0 0 8px;font-size:12px;color:#4A5550;">
+            This link is valid for <strong>30 minutes</strong>. If the button does not work, copy and paste this URL into your browser:
+          </p>
+          <p style="margin:0 0 12px;font-size:11px;color:#1D4A35;word-break:break-all;">${resetUrl}</p>
+          <p style="margin:0;font-size:12px;color:#78827D;">
+            If you did not request a password reset, you can safely ignore this email.
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const textContent = `${greeting}\n\nReset your DehydratedFruits password using this link (valid for 30 minutes):\n${resetUrl}\n\nIf you did not request this, please ignore this email.`;
+
+  return { htmlContent, textContent };
+};
+
 module.exports = {
   sendEmail,
   buildOtpEmailTemplate,
+  buildPasswordResetEmailTemplate,
 };

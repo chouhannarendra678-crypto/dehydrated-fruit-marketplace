@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { selectCurrentUser, selectIsAuthenticated } from '../redux/slices/authSlice';
-import { ROLES } from '../constants/roles';
+import { ROLES, getDefaultRouteForRole } from '../constants/roles';
 
 const AdminRoute = ({ children }) => {
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -14,7 +14,7 @@ const AdminRoute = ({ children }) => {
   }
 
   if (user?.role !== ROLES.ADMIN) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getDefaultRouteForRole(user?.role)} replace />;
   }
 
   return children;
