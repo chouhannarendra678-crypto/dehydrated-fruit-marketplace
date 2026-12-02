@@ -1,8 +1,6 @@
 const app = require('./app');
 const env = require('./config/env.config');
 const connectDB = require('./config/db.config');
-const seedAdminUser = require('./seeders/admin.seeder');
-const seedMarketplaceCatalog = require('./seeders/product.seeder');
 
 const startServer = async () => {
   const server = app.listen(env.PORT, () => {
@@ -14,17 +12,10 @@ const startServer = async () => {
     console.log(`=================================================`);
   });
 
-  // Connect to MongoDB asynchronously & seed system data
-  connectDB()
-    .then(async (conn) => {
-      if (conn) {
-        await seedAdminUser();
-        await seedMarketplaceCatalog();
-      }
-    })
-    .catch((err) => {
-      console.error(`[MongoDB] Initial connection error:`, err.message);
-    });
+  // Connect to MongoDB asynchronously (auto-seeding disabled so deleted data is never regenerated)
+  connectDB().catch((err) => {
+    console.error(`[MongoDB] Initial connection error:`, err.message);
+  });
 
   // Handle unhandled promise rejections
   process.on('unhandledRejection', (err) => {
