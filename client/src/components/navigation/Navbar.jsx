@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Heart, Sparkles, Store } from 'lucide-react';
+import { Menu, X, Heart, Sparkles } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import SearchBar from './SearchBar';
 import CartIcon from './CartIcon';
@@ -86,26 +86,18 @@ const Navbar = () => {
               <Link
                 key={link.name}
                 to={link.path}
-                className={`transition-colors hover:text-forest ${
-                  link.isActive
-                    ? 'text-forest font-bold border-b-2 border-forest pb-0.5'
-                    : 'text-forest/70 font-medium'
-                }`}
+                className={`transition-colors hover:text-forest ${link.isActive
+                  ? 'text-forest font-bold border-b-2 border-forest pb-0.5'
+                  : 'text-forest/70 font-medium'
+                  }`}
               >
                 {link.name}
               </Link>
             ))}
-            <Link
-              to="/sell-with-us"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-md border border-forest/30 text-forest bg-oat-light/60 hover:bg-forest hover:text-white transition-colors"
-            >
-              <Store className="w-3.5 h-3.5" />
-              Sell With Us
-            </Link>
           </nav>
 
           {/* Search Bar (tablet & desktop) */}
-          <div className="hidden tablet:block flex-1 max-w-sm mx-2">
+          <div className="hidden tablet:block tablet:w-[236px] xl:w-[292px] desktop:w-[312px] shrink-0 tablet:ml-auto">
             <SearchBar />
           </div>
 
@@ -148,23 +140,14 @@ const Navbar = () => {
                 key={link.name}
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`text-sm sm:text-base font-semibold tracking-wide transition-colors ${
-                  link.isActive
-                    ? 'text-forest font-bold'
-                    : 'text-forest/75 hover:text-forest'
-                }`}
+                className={`text-sm sm:text-base font-semibold tracking-wide transition-colors ${link.isActive
+                  ? 'text-forest font-bold'
+                  : 'text-forest/75 hover:text-forest'
+                  }`}
               >
                 {link.name}
               </Link>
             ))}
-            <Link
-              to="/sell-with-us"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-forest p-2.5 rounded-md bg-oat border border-forest/20"
-            >
-              <Store className="w-4 h-4" />
-              Sell With Us
-            </Link>
             <Link
               to="/wishlist"
               onClick={() => setMobileMenuOpen(false)}

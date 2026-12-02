@@ -52,12 +52,14 @@ const ExploreFruitsPage = ({ defaultTab = 'fruits' }) => {
     setActiveTab(isBrands ? 'brands' : 'fruits');
   }, [location.pathname, tabParam, defaultTab]);
 
-  // Sync category param if URL changes
+  // Sync category param if URL changes (including clearing category when navigating to /explore?search=...)
   useEffect(() => {
     if (routeCategorySlug) {
       setSelectedCategory(routeCategorySlug);
     } else if (searchParams.get('category')) {
       setSelectedCategory(searchParams.get('category'));
+    } else {
+      setSelectedCategory('');
     }
   }, [routeCategorySlug, searchParams]);
 
