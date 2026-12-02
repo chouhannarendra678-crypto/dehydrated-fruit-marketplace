@@ -19,6 +19,7 @@ import Loader from '../../components/common/Loader';
 import { useGetPublicProductsQuery } from '../../services/productApi';
 import { useGetCategoriesQuery } from '../../services/categoryApi';
 import { useGetPublicSellersQuery } from '../../services/sellerApi';
+import heroMarketplaceAd from '../../assets/hero-marketplace-ad.jpg';
 
 const HomePage = () => {
   const [marqueeDirection, setMarqueeDirection] = useState('normal'); // 'normal' | 'reverse'
@@ -145,14 +146,16 @@ const HomePage = () => {
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-tomato animate-pulse" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-forest font-display">
-                    Harvest Spotlight
+                    {spotlightProduct ? 'Harvest Spotlight' : 'DehydratedFruits'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-forest/80 bg-forest/5 px-2 py-0.5 rounded-full border border-forest/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-tomato animate-ping"></span>
-                    <span>2s Rotation</span>
-                  </span>
+                  {spotlightList.length > 1 && (
+                    <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-forest/80 bg-forest/5 px-2 py-0.5 rounded-full border border-forest/10">
+                      <span className="w-1.5 h-1.5 rounded-full bg-tomato animate-ping"></span>
+                      <span>2s Rotation</span>
+                    </span>
+                  )}
                   <span className="text-[10px] font-semibold text-forest bg-forest/10 border border-forest/15 px-2 py-0.5 rounded-full">
                     Solar-Dried at 48°C
                   </span>
@@ -167,15 +170,20 @@ const HomePage = () => {
                 {/* Showcase Image with Badge */}
                 <div className="relative aspect-[4/3] rounded-xl overflow-hidden mt-3 bg-oat-light border border-forest/10">
                   <img
-                    src={
-                      spotlightProduct?.images?.[0]?.url ||
-                      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80'
-                    }
-                    alt={spotlightProduct?.name || 'Sun-Dried Natural Fruit'}
+                    src={spotlightProduct?.images?.[0]?.url || heroMarketplaceAd}
+                    alt={spotlightProduct?.name || 'DehydratedFruits — Pure Solar Harvest Marketplace'}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = heroMarketplaceAd;
+                    }}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-104"
                   />
                   <div className="absolute top-2.5 left-2.5 bg-forest/90 text-oat text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm backdrop-blur-xs shadow-xs">
-                    {spotlightProduct?.addedSugar ? 'Natural Sweetener' : 'Zero Added Sugar'}
+                    {spotlightProduct
+                      ? spotlightProduct.addedSugar
+                        ? 'Natural Sweetener'
+                        : 'Zero Added Sugar'
+                      : '100% Pure Harvest'}
                   </div>
 
                   {/* Cycling dot indicators */}
@@ -199,32 +207,42 @@ const HomePage = () => {
                 <div className="pt-3.5 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-ink-muted font-medium">
-                      {spotlightProduct?.seller?.storeName || 'Certified Regional Orchard'}
+                      {spotlightProduct
+                        ? spotlightProduct.seller?.storeName || 'Certified Regional Orchard'
+                        : 'DehydratedFruits Marketplace'}
                     </span>
-                    <div className="flex items-center gap-1 text-[11px] font-bold text-[#C88E2D]">
-                      <Star className="w-3 h-3 fill-[#C88E2D]" />
-                      <span>{spotlightProduct?.rating > 0 ? spotlightProduct.rating.toFixed(1) : '5.0'}</span>
-                    </div>
+                    {spotlightProduct ? (
+                      <div className="flex items-center gap-1 text-[11px] font-bold text-[#C88E2D]">
+                        <Star className="w-3 h-3 fill-[#C88E2D]" />
+                        <span>{spotlightProduct.rating > 0 ? spotlightProduct.rating.toFixed(1) : '5.0'}</span>
+                      </div>
+                    ) : (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-forest bg-forest/10 px-2 py-0.5 rounded-sm">
+                        Direct From Orchards
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="font-bold text-sm sm:text-base font-display text-forest line-clamp-1">
-                    {spotlightProduct?.name || 'Sun-Dried Natural Orchard Harvest'}
+                    {spotlightProduct?.name || 'Discover. Compare. Buy. Dehydrated.'}
                   </h3>
 
                   <div className="flex items-center justify-between pt-1 border-t border-forest/10">
                     <div>
                       <span className="text-[9px] text-ink-muted uppercase tracking-wider block font-semibold">
-                        Producer Batch
+                        {spotlightProduct ? 'Producer Batch' : 'Curated Marketplace'}
                       </span>
                       <span className="text-xs font-bold text-forest">
-                        From ₹{spotlightProduct?.minPrice || 140}
+                        {spotlightProduct
+                          ? `From ₹${spotlightProduct.minPrice || 0}`
+                          : 'Zero Added Sugar & Sulfites'}
                       </span>
                     </div>
                     <Link
                       to={spotlightProduct ? `/products/${spotlightProduct.slug}` : '/explore'}
                       className="inline-flex items-center gap-1 text-xs font-bold text-forest hover:text-forest-dark hover:underline"
                     >
-                      <span>View Product</span>
+                      <span>{spotlightProduct ? 'View Product' : 'Explore Fruits'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
