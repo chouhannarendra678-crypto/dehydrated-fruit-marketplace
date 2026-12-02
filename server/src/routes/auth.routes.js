@@ -1,5 +1,6 @@
 const express = require('express');
 const {
+  sendRegisterOtp,
   registerCustomer,
   registerSeller,
   login,
@@ -10,6 +11,7 @@ const {
   verifyEmail,
 } = require('../controllers/auth.controller');
 const {
+  validateSendRegisterOtp,
   validateCustomerRegister,
   validateSellerRegister,
   validateLogin,
@@ -24,6 +26,7 @@ const { successResponse } = require('../utils/apiResponse');
 const router = express.Router();
 
 // Public auth endpoints
+router.post('/send-register-otp', validateSendRegisterOtp, sendRegisterOtp);
 router.post('/register', validateCustomerRegister, registerCustomer);
 router.post('/seller/register', validateSellerRegister, registerSeller);
 router.post('/login', validateLogin, login);

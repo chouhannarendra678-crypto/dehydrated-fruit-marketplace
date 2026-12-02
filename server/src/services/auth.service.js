@@ -1,34 +1,150 @@
 const crypto = require('crypto');
 const User = require('../models/user.model');
+const OtpVerification = require('../models/otp.model');
+const { sendEmail, buildOtpEmailTemplate } = require('../utils/sendEmail');
 const { ROLES, SELLER_STATUS } = require('../constants/roles.constants');
+
+const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+const OTP_RESEND_COOLDOWN_MS = 45 * 1000; // 45 seconds
+const MAX_OTP_ATTEMPTS = 5;
+
+const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp).trim()).digest('hex');
 
 class AuthService {
   /**
-   * Register a standard Customer account
+   * Send a 6-digit email OTP before customer or seller account creation
    */
-  async registerCustomer({ name, email, password, phone }) {
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+  async sendRegistrationOtp({ email, roleType = 'CUSTOMER', name = '' }) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const isSeller = String(roleType).toUpperCase() === 'SELLER';
+    const purpose = isSeller ? 'REGISTER_SELLER' : 'REGISTER_CUSTOMER';
+
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       const error = new Error('An account with this email address already exists');
       error.statusCode = 409;
       throw error;
     }
 
-    // Generate email verification token
-    const verificationRawToken = crypto.randomBytes(32).toString('hex');
-    const hashedVerificationToken = crypto
-      .createHash('sha256')
-      .update(verificationRawToken)
-      .digest('hex');
+    const existingOtp = await OtpVerification.findOne({
+      email: normalizedEmail,
+      purpose,
+    });
+
+    if (existingOtp && existingOtp.lastSentAt) {
+      const elapsed = Date.now() - new Date(existingOtp.lastSentAt).getTime();
+      if (elapsed < OTP_RESEND_COOLDOWN_MS) {
+        const waitSeconds = Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsed) / 1000);
+        const error = new Error(`Please wait ${waitSeconds}s before requesting another OTP`);
+        error.statusCode = 429;
+        throw error;
+      }
+    }
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    const otpHash = hashOtp(otp);
+    const expiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
+
+    await OtpVerification.findOneAndUpdate(
+      { email: normalizedEmail, purpose },
+      {
+        email: normalizedEmail,
+        purpose,
+        otpHash,
+        attempts: 0,
+        lastSentAt: new Date(),
+        expiresAt,
+      },
+      { upsert: true, new: true }
+    );
+
+    const { htmlContent, textContent } = buildOtpEmailTemplate({
+      otp,
+      recipientName: name,
+      isSeller,
+    });
+
+    try {
+      await sendEmail({
+        toEmail: normalizedEmail,
+        toName: name,
+        subject: `${otp} is your DehydratedFruits verification code`,
+        htmlContent,
+        textContent,
+      });
+    } catch (err) {
+      // Remove stored OTP if email delivery fails so user can retry immediately
+      await OtpVerification.deleteOne({ email: normalizedEmail, purpose });
+      throw err;
+    }
+
+    return {
+      email: normalizedEmail,
+      expiresInSeconds: OTP_EXPIRY_MS / 1000,
+    };
+  }
+
+  /**
+   * Verify and consume a registration OTP
+   */
+  async verifyRegistrationOtp(email, otp, purpose) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const record = await OtpVerification.findOne({
+      email: normalizedEmail,
+      purpose,
+    });
+
+    if (!record || record.expiresAt < new Date()) {
+      if (record) await OtpVerification.deleteOne({ _id: record._id });
+      const error = new Error('OTP is invalid or has expired. Please request a new OTP.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
+      await OtpVerification.deleteOne({ _id: record._id });
+      const error = new Error('Too many failed OTP attempts. Please request a new OTP.');
+      error.statusCode = 429;
+      throw error;
+    }
+
+    if (hashOtp(otp) !== record.otpHash) {
+      record.attempts += 1;
+      await record.save();
+      const remaining = MAX_OTP_ATTEMPTS - record.attempts;
+      const error = new Error(
+        remaining > 0
+          ? `Invalid OTP. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
+          : 'Too many failed OTP attempts. Please request a new OTP.'
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    await OtpVerification.deleteOne({ _id: record._id });
+  }
+
+  /**
+   * Register a standard Customer account (requires verified email OTP)
+   */
+  async registerCustomer({ name, email, password, phone, otp }) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      const error = new Error('An account with this email address already exists');
+      error.statusCode = 409;
+      throw error;
+    }
+
+    await this.verifyRegistrationOtp(normalizedEmail, otp, 'REGISTER_CUSTOMER');
 
     const user = await User.create({
       name,
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       password,
       phone: phone || '',
       role: ROLES.CUSTOMER,
-      emailVerificationToken: hashedVerificationToken,
-      emailVerificationExpires: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      isEmailVerified: true,
     });
 
     const token = user.generateAuthToken();
@@ -36,37 +152,32 @@ class AuthService {
     return {
       user,
       token,
-      emailVerificationToken: verificationRawToken,
     };
   }
 
   /**
-   * Register a new Seller with initial PENDING status
+   * Register a new Seller with initial PENDING status (requires verified email OTP)
    */
-  async registerSeller({ name, email, password, storeName, phone }) {
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+  async registerSeller({ name, email, password, storeName, phone, otp }) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       const error = new Error('An account with this email address already exists');
       error.statusCode = 409;
       throw error;
     }
 
-    const verificationRawToken = crypto.randomBytes(32).toString('hex');
-    const hashedVerificationToken = crypto
-      .createHash('sha256')
-      .update(verificationRawToken)
-      .digest('hex');
+    await this.verifyRegistrationOtp(normalizedEmail, otp, 'REGISTER_SELLER');
 
     const user = await User.create({
       name,
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       password,
       storeName: storeName || '',
       phone: phone || '',
       role: ROLES.SELLER,
       sellerStatus: SELLER_STATUS.PENDING,
-      emailVerificationToken: hashedVerificationToken,
-      emailVerificationExpires: Date.now() + 24 * 60 * 60 * 1000,
+      isEmailVerified: true,
     });
 
     const token = user.generateAuthToken();
@@ -74,7 +185,6 @@ class AuthService {
     return {
       user,
       token,
-      emailVerificationToken: verificationRawToken,
     };
   }
 

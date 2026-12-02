@@ -3,13 +3,29 @@ const { successResponse } = require('../utils/apiResponse');
 const asyncHandler = require('../utils/asyncHandler');
 
 /**
+ * @desc    Send email OTP before customer or seller registration
+ * @route   POST /api/v1/auth/send-register-otp
+ * @access  Public
+ */
+const sendRegisterOtp = asyncHandler(async (req, res) => {
+  const { email, roleType, name } = req.body;
+  const result = await authService.sendRegistrationOtp({ email, roleType, name });
+
+  return successResponse(res, {
+    statusCode: 200,
+    message: `Verification OTP sent to ${result.email}`,
+    data: result,
+  });
+});
+
+/**
  * @desc    Register a new customer
  * @route   POST /api/v1/auth/register
  * @access  Public
  */
 const registerCustomer = asyncHandler(async (req, res) => {
-  const { name, email, password, phone } = req.body;
-  const result = await authService.registerCustomer({ name, email, password, phone });
+  const { name, email, password, phone, otp } = req.body;
+  const result = await authService.registerCustomer({ name, email, password, phone, otp });
 
   return successResponse(res, {
     statusCode: 201,
@@ -24,13 +40,14 @@ const registerCustomer = asyncHandler(async (req, res) => {
  * @access  Public
  */
 const registerSeller = asyncHandler(async (req, res) => {
-  const { name, email, password, storeName, phone } = req.body;
+  const { name, email, password, storeName, phone, otp } = req.body;
   const result = await authService.registerSeller({
     name,
     email,
     password,
     storeName,
     phone,
+    otp,
   });
 
   return successResponse(res, {
@@ -134,6 +151,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  sendRegisterOtp,
   registerCustomer,
   registerSeller,
   login,

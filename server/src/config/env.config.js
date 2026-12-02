@@ -21,6 +21,9 @@ const env = {
   EMAIL_PORT: parseInt(process.env.EMAIL_PORT, 10) || 2525,
   EMAIL_USER: process.env.EMAIL_USER || '',
   EMAIL_PASSWORD: process.env.EMAIL_PASSWORD || '',
+  BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+  BREVO_SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL || '',
+  BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME || 'DehydratedFruits',
 };
 
 module.exports = env;

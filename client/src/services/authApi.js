@@ -11,6 +11,14 @@ export const authApi = apiSlice.injectEndpoints({
       invalidatesTags: ['User'],
     }),
 
+    sendRegisterOtp: builder.mutation({
+      query: (payload) => ({
+        url: '/auth/send-register-otp',
+        method: 'POST',
+        body: payload,
+      }),
+    }),
+
     registerCustomer: builder.mutation({
       query: (userData) => ({
         url: '/auth/register',
@@ -63,6 +71,7 @@ export const authApi = apiSlice.injectEndpoints({
 
 export const {
   useLoginMutation,
+  useSendRegisterOtpMutation,
   useRegisterCustomerMutation,
   useRegisterSellerMutation,
   useGetMeQuery,

@@ -1,7 +1,30 @@
 const { errorResponse } = require('../utils/apiResponse');
 
+const EMAIL_REGEX = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/;
+const OTP_REGEX = /^\d{6}$/;
+
+const validateSendRegisterOtp = (req, res, next) => {
+  const { email, roleType } = req.body;
+
+  if (!email || !EMAIL_REGEX.test(email.trim())) {
+    return errorResponse(res, {
+      statusCode: 400,
+      message: 'A valid email address is required to send OTP',
+    });
+  }
+
+  if (roleType && !['CUSTOMER', 'SELLER'].includes(roleType.toUpperCase())) {
+    return errorResponse(res, {
+      statusCode: 400,
+      message: 'Invalid registration role type',
+    });
+  }
+
+  next();
+};
+
 const validateCustomerRegister = (req, res, next) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, otp } = req.body;
 
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return errorResponse(res, {
@@ -10,7 +33,7 @@ const validateCustomerRegister = (req, res, next) => {
     });
   }
 
-  if (!email || !/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/.test(email)) {
+  if (!email || !EMAIL_REGEX.test(email.trim())) {
     return errorResponse(res, {
       statusCode: 400,
       message: 'A valid email address is required',
@@ -21,6 +44,13 @@ const validateCustomerRegister = (req, res, next) => {
     return errorResponse(res, {
       statusCode: 400,
       message: 'Password must be at least 6 characters long',
+    });
+  }
+
+  if (!otp || !OTP_REGEX.test(String(otp).trim())) {
+    return errorResponse(res, {
+      statusCode: 400,
+      message: 'A valid 6-digit email verification OTP is required',
     });
   }
 
@@ -36,7 +66,7 @@ const validateCustomerRegister = (req, res, next) => {
 };
 
 const validateSellerRegister = (req, res, next) => {
-  const { name, email, password, storeName } = req.body;
+  const { name, email, password, storeName, otp } = req.body;
 
   if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return errorResponse(res, {
@@ -52,7 +82,7 @@ const validateSellerRegister = (req, res, next) => {
     });
   }
 
-  if (!email || !/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/.test(email)) {
+  if (!email || !EMAIL_REGEX.test(email.trim())) {
     return errorResponse(res, {
       statusCode: 400,
       message: 'A valid business email address is required',
@@ -63,6 +93,13 @@ const validateSellerRegister = (req, res, next) => {
     return errorResponse(res, {
       statusCode: 400,
       message: 'Password must be at least 6 characters long',
+    });
+  }
+
+  if (!otp || !OTP_REGEX.test(String(otp).trim())) {
+    return errorResponse(res, {
+      statusCode: 400,
+      message: 'A valid 6-digit email verification OTP is required',
     });
   }
 
@@ -116,6 +153,7 @@ const validateResetPassword = (req, res, next) => {
 };
 
 module.exports = {
+  validateSendRegisterOtp,
   validateCustomerRegister,
   validateSellerRegister,
   validateLogin,
