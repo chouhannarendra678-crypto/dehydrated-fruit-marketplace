@@ -26,6 +26,7 @@ const SellerProductsPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProductId, setDeletingProductId] = useState(null);
+  const [formError, setFormError] = useState('');
 
   const { data: profileData } = useGetSellerProfileQuery();
   const { data: catData } = useGetCategoriesQuery();
@@ -41,22 +42,24 @@ const SellerProductsPage = () => {
   const products = productsData?.data?.products || [];
 
   const handleCreateProduct = async (formData) => {
+    setFormError('');
     try {
       await createProduct(formData).unwrap();
       setIsAddModalOpen(false);
       refetch();
     } catch (err) {
-      alert(err?.data?.message || 'Failed to create product.');
+      setFormError(err?.data?.message || 'Failed to create product.');
     }
   };
 
   const handleUpdateProduct = async (formData) => {
+    setFormError('');
     try {
       await updateProduct({ id: editingProduct._id, ...formData }).unwrap();
       setEditingProduct(null);
       refetch();
     } catch (err) {
-      alert(err?.data?.message || 'Failed to update product.');
+      setFormError(err?.data?.message || 'Failed to update product.');
     }
   };
 
@@ -67,7 +70,7 @@ const SellerProductsPage = () => {
       setDeletingProductId(null);
       refetch();
     } catch (err) {
-      alert(err?.data?.message || 'Failed to delete product.');
+      setFormError(err?.data?.message || 'Failed to delete product.');
     }
   };
 
@@ -83,7 +86,14 @@ const SellerProductsPage = () => {
         </div>
 
         {isApproved ? (
-          <Button variant="primary" size="sm" onClick={() => setIsAddModalOpen(true)}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setFormError('');
+              setIsAddModalOpen(true);
+            }}
+          >
             <Plus className="w-4 h-4 mr-1" />
             Add New Product
           </Button>
@@ -171,7 +181,10 @@ const SellerProductsPage = () => {
                   )}
                   <button
                     type="button"
-                    onClick={() => setEditingProduct(p)}
+                    onClick={() => {
+                      setFormError('');
+                      setEditingProduct(p);
+                    }}
                     className="p-2 rounded-md text-forest hover:bg-forest/10 transition-colors cursor-pointer"
                     title="Edit product"
                   >
@@ -195,7 +208,10 @@ const SellerProductsPage = () => {
       {/* Add Product Modal */}
       <Modal
         isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setFormError('');
+        }}
         title="Add New Dehydrated Fruit Product"
         maxWidth="max-w-4xl"
       >
@@ -204,13 +220,17 @@ const SellerProductsPage = () => {
           onSubmit={handleCreateProduct}
           loading={isCreating}
           submitLabel="Submit Product for Admin Review"
+          serverError={formError}
         />
       </Modal>
 
       {/* Edit Product Modal */}
       <Modal
         isOpen={Boolean(editingProduct)}
-        onClose={() => setEditingProduct(null)}
+        onClose={() => {
+          setEditingProduct(null);
+          setFormError('');
+        }}
         title={`Edit Product: ${editingProduct?.name}`}
         maxWidth="max-w-4xl"
       >
@@ -220,6 +240,7 @@ const SellerProductsPage = () => {
           onSubmit={handleUpdateProduct}
           loading={isUpdating}
           submitLabel="Save Changes"
+          serverError={formError}
         />
       </Modal>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Package, Sparkles, Scale } from 'lucide-react';
+import { Plus, Trash2, Package, Sparkles, Scale, AlertCircle } from 'lucide-react';
 import Input from './Input';
 import Button from './Button';
 import ImageUploader from './ImageUploader';
@@ -10,6 +10,7 @@ const ProductForm = ({
   onSubmit,
   loading = false,
   submitLabel = 'Submit for Admin Approval',
+  serverError = '',
 }) => {
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -20,6 +21,7 @@ const ProductForm = ({
   const [addedSugar, setAddedSugar] = useState(false);
   const [preservatives, setPreservatives] = useState(false);
   const [ingredientsText, setIngredientsText] = useState('');
+  const [validationError, setValidationError] = useState('');
 
   // Nutrition
   const [calories, setCalories] = useState(300);
@@ -78,14 +80,17 @@ const ProductForm = ({
   }, [initialData, categories]);
 
   const handleVariantChange = (index, field, value) => {
-    const updated = [...variants];
-    updated[index][field] = value;
-    setVariants(updated);
+    setVariants((prev) =>
+      prev.map((item, idx) => (idx === index ? { ...item, [field]: value } : item))
+    );
   };
 
   const handleAddVariant = () => {
     const standardWeights = ['100g', '250g', '500g', '1kg'];
-    const nextWeight = standardWeights[variants.length % standardWeights.length];
+    const usedWeights = new Set(variants.map((v) => v.weight.trim().toLowerCase()));
+    const nextWeight =
+      standardWeights.find((w) => !usedWeights.has(w.toLowerCase())) ||
+      `${(variants.length + 1) * 250}g`;
     setVariants([
       ...variants,
       {
@@ -101,32 +106,53 @@ const ProductForm = ({
 
   const handleRemoveVariant = (index) => {
     if (variants.length <= 1) {
-      alert('At least one weight variant is required.');
+      setValidationError('At least one weight variant is required.');
       return;
     }
+    setValidationError('');
     setVariants(variants.filter((_, idx) => idx !== index));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setValidationError('');
 
-    if (images.length === 0) {
-      alert('Please add at least one product image URL.');
+    if (!categoryId) {
+      setValidationError('Please select a fruit category.');
       return;
     }
 
+    if (description.trim().length < 10) {
+      setValidationError('Product description must be at least 10 characters long.');
+      return;
+    }
+
+    if (images.length === 0) {
+      setValidationError('Please upload or add at least one product image.');
+      return;
+    }
+
+    // Check for duplicate variant weights (enforced by unique product+weight DB index)
+    const normalizedWeights = variants.map((v) => v.weight.trim().toLowerCase());
+    if (new Set(normalizedWeights).size !== normalizedWeights.length) {
+      setValidationError('Each variant must have a unique weight (e.g. 100g, 250g, 500g).');
+      return;
+    }
+
+    const skuPrefix = name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'PROD';
     const sanitizedVariants = variants.map((v) => ({
       ...v,
-      SKU: v.SKU.trim() || `${name.slice(0, 4).toUpperCase()}-${v.weight.toUpperCase()}`,
+      weight: v.weight.trim(),
+      SKU: v.SKU.trim() || `${skuPrefix}-${v.weight.trim().toUpperCase()}`,
       price: Number(v.price),
       mrp: Number(v.mrp) || Number(v.price),
       stock: Number(v.stock),
     }));
 
     const payload = {
-      name,
+      name: name.trim(),
       category: categoryId,
-      description,
+      description: description.trim(),
       images,
       shelfLife,
       storageInstructions,
@@ -148,8 +174,16 @@ const ProductForm = ({
     onSubmit(payload);
   };
 
+  const activeError = validationError || serverError;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
+      {activeError && (
+        <div className="p-3.5 rounded-lg bg-tomato/10 border border-tomato/20 text-xs text-tomato flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{activeError}</span>
+        </div>
+      )}
       {/* 1. Basic Product Information */}
       <div className="bg-oat-card rounded-lg p-6 sm:p-8 border border-forest/15 shadow-2xs space-y-6">
         <h3 className="text-base font-bold font-display text-forest pb-3 border-b border-forest/15 flex items-center gap-2">
@@ -179,11 +213,15 @@ const ProductForm = ({
               className="w-full rounded-md border border-forest/20 bg-oat-light/60 py-2.5 px-3 text-sm text-ink focus:outline-none focus:ring-1 focus:ring-forest cursor-pointer"
               required
             >
-              {categories.map((c) => (
-                <option key={c._id} value={c._id}>
-                  {c.name}
-                </option>
-              ))}
+              {categories.length === 0 ? (
+                <option value="">No categories available (ask Admin to add categories)</option>
+              ) : (
+                categories.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
