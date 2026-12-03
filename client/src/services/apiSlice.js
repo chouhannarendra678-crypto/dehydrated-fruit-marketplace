@@ -39,7 +39,7 @@ const baseQueryWithAuth = async (args, api, extraOptions) => {
 export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithAuth,
-  tagTypes: ['User', 'Product', 'Seller', 'Order', 'Review', 'Category', 'Admin', 'Cart', 'Address', 'Payout', 'Commission'],
+  tagTypes: ['User', 'Product', 'Seller', 'Order', 'Review', 'Category', 'Admin', 'Cart', 'Wishlist', 'Address', 'Payout', 'Commission'],
   endpoints: (builder) => ({
     getApiHealth: builder.query({
       query: () => '/health',

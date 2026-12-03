@@ -13,7 +13,7 @@ import {
   Plus,
   Minus,
 } from 'lucide-react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Loader from '../../components/common/Loader';
 import EmptyState from '../../components/common/EmptyState';
 import ProductGallery from '../../components/common/ProductGallery';
@@ -27,13 +27,13 @@ import {
   useCheckReviewEligibilityQuery,
   useCreateProductReviewMutation,
 } from '../../services/reviewApi';
-import { addToCart } from '../../redux/slices/cartSlice';
-import { toggleWishlistItem, selectIsInWishlist } from '../../redux/slices/wishlistSlice';
+import { selectIsInWishlist } from '../../redux/slices/wishlistSlice';
+import { useShopActions } from '../../hooks/useShopActions';
 
 const ProductDetailsPage = () => {
   const { slug } = useParams();
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { addProductToCart, toggleProductWishlist } = useShopActions();
 
   const token = useSelector((state) => state.auth.token);
   const { data, isLoading, error } = useGetProductBySlugQuery(slug);
@@ -100,20 +100,20 @@ const ProductDetailsPage = () => {
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    dispatch(
-      addToCart({
-        productId: product._id,
-        variantId: activeVariant._id || 'default',
-        sellerId: seller._id || 'unknown',
-        sellerName: seller.storeName || 'Verified Orchard',
-        name: product.name,
-        price: activeVariant.price,
-        weight: activeVariant.weight,
-        image: product.images?.[0]?.url || '',
-        quantity,
-        stock: activeVariant.stock,
-      })
-    );
+    addProductToCart({
+      productId: product._id,
+      variantId: activeVariant._id || 'default',
+      sellerId: seller._id || 'unknown',
+      sellerName: seller.storeName || 'Verified Orchard',
+      name: product.name,
+      slug: product.slug,
+      price: activeVariant.price,
+      mrp: activeVariant.mrp || activeVariant.price,
+      weight: activeVariant.weight,
+      image: product.images?.[0]?.url || '',
+      quantity,
+      stock: activeVariant.stock,
+    });
   };
 
   const handleBuyNow = () => {
@@ -122,15 +122,18 @@ const ProductDetailsPage = () => {
   };
 
   const handleToggleWishlist = () => {
-    dispatch(
-      toggleWishlistItem({
-        id: product._id,
-        name: product.name,
-        price: activeVariant.price,
-        image: product.images?.[0]?.url || '',
-        slug: product.slug,
-      })
-    );
+    toggleProductWishlist({
+      id: product._id,
+      name: product.name,
+      price: activeVariant.price,
+      weight: activeVariant.weight,
+      variantId: activeVariant._id || 'default',
+      sellerId: seller._id || 'unknown',
+      sellerName: seller.storeName || 'Verified Orchard',
+      image: product.images?.[0]?.url || '',
+      slug: product.slug,
+      stock: activeVariant.stock,
+    });
   };
 
   return (

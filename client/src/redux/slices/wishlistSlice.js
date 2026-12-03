@@ -44,10 +44,19 @@ const wishlistSlice = createSlice({
       state.items = [];
       saveWishlist([]);
     },
+    setWishlistItems: (state, action) => {
+      state.items = action.payload || [];
+      saveWishlist(state.items);
+    },
   },
 });
 
-export const { toggleWishlistItem, removeFromWishlist, clearWishlist } = wishlistSlice.actions;
+export const {
+  toggleWishlistItem,
+  removeFromWishlist,
+  clearWishlist,
+  setWishlistItems,
+} = wishlistSlice.actions;
 
 export const selectWishlistItems = (state) => state.wishlist.items;
 export const selectWishlistCount = (state) => state.wishlist.items.length;

@@ -7,11 +7,14 @@ import {
   updateUser,
 } from './redux/slices/authSlice';
 import { useGetMeQuery } from './services/authApi';
+import { useAuthPersistenceSync } from './hooks/useAuthPersistenceSync';
 
 function App() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const currentUser = useSelector(selectCurrentUser);
   const dispatch = useDispatch();
+
+  useAuthPersistenceSync();
 
   // Revalidate profile if authenticated
   const { data: meData } = useGetMeQuery(undefined, {

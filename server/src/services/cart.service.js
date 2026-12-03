@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Cart = require('../models/cart.model');
 const Product = require('../models/product.model');
 const ProductVariant = require('../models/productVariant.model');
@@ -24,6 +25,12 @@ class CartService {
       const productId = raw.product?._id || raw.product || raw.productId;
       const variantId = raw.variant?._id || raw.variant || raw.variantId;
       const quantity = Math.max(1, parseInt(raw.quantity, 10) || 1);
+
+      if (!mongoose.Types.ObjectId.isValid(productId) || !mongoose.Types.ObjectId.isValid(variantId)) {
+        validationErrors.push('One of the cart items has an invalid product or weight reference.');
+        isValidForCheckout = false;
+        continue;
+      }
 
       // Load live product
       const product = await Product.findById(productId).populate('seller', 'storeName slug isVerified logo businessAddress');
@@ -309,6 +316,7 @@ class CartService {
       const quantity = Math.max(1, parseInt(g.quantity, 10) || 1);
 
       if (!productId || !variantId) continue;
+      if (!mongoose.Types.ObjectId.isValid(productId) || !mongoose.Types.ObjectId.isValid(variantId)) continue;
 
       const product = await Product.findById(productId);
       if (!product || product.status !== PRODUCT_STATUS.APPROVED) continue;

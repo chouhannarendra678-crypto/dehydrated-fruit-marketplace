@@ -1,16 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, ShieldCheck, Star } from 'lucide-react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import ProductPrice from './ProductPrice';
-import { addToCart } from '../../redux/slices/cartSlice';
-import { toggleWishlistItem, selectIsInWishlist } from '../../redux/slices/wishlistSlice';
+import { selectIsInWishlist } from '../../redux/slices/wishlistSlice';
+import { useShopActions } from '../../hooks/useShopActions';
 
 const FALLBACK_IMAGE = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300"><rect width="400" height="300" fill="%23E0D4BE"/><circle cx="200" cy="115" r="48" fill="%231D4A35" opacity="0.15"/><path d="M185 95 C185 85, 215 85, 215 95 C225 110, 220 135, 200 145 C180 135, 175 110, 185 95 Z" fill="%231D4A35" opacity="0.65"/><text x="200" y="195" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="bold" fill="%231D4A35" text-anchor="middle">Sun-Dried Natural Fruit</text><text x="200" y="218" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="%231D4A35" opacity="0.75" text-anchor="middle">100% PURE HARVEST</text></svg>`;
 
 const ProductCard = ({ product }) => {
-  const dispatch = useDispatch();
   const isWishlisted = useSelector((state) => selectIsInWishlist(state, product._id));
+  const { addProductToCart, toggleProductWishlist } = useShopActions();
 
   // Determine default variant or first variant
   const defaultVariant = product.variants?.find((v) => v.isDefault) || product.variants?.[0] || {
@@ -28,35 +28,38 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
 
-    dispatch(
-      addToCart({
-        productId: product._id,
-        variantId: defaultVariant._id || 'default',
-        sellerId: seller._id || 'unknown',
-        sellerName: seller.storeName || 'Certified Fruit Vendor',
-        name: product.name,
-        price: defaultVariant.price,
-        weight: defaultVariant.weight,
-        image: thumbnail,
-        quantity: 1,
-        stock: defaultVariant.stock,
-      })
-    );
+    addProductToCart({
+      productId: product._id,
+      variantId: defaultVariant._id || 'default',
+      sellerId: seller._id || 'unknown',
+      sellerName: seller.storeName || 'Certified Fruit Vendor',
+      name: product.name,
+      slug: product.slug,
+      price: defaultVariant.price,
+      mrp: defaultVariant.mrp || defaultVariant.price,
+      weight: defaultVariant.weight,
+      image: thumbnail,
+      quantity: 1,
+      stock: defaultVariant.stock,
+    });
   };
 
   const handleToggleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
 
-    dispatch(
-      toggleWishlistItem({
-        id: product._id,
-        name: product.name,
-        price: defaultVariant.price,
-        image: thumbnail,
-        slug: product.slug,
-      })
-    );
+    toggleProductWishlist({
+      id: product._id,
+      name: product.name,
+      price: defaultVariant.price,
+      weight: defaultVariant.weight,
+      variantId: defaultVariant._id || 'default',
+      sellerId: seller._id || 'unknown',
+      sellerName: seller.storeName || 'Certified Fruit Vendor',
+      image: thumbnail,
+      slug: product.slug,
+      stock: defaultVariant.stock,
+    });
   };
 
   return (

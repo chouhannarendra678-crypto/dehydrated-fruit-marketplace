@@ -1,33 +1,53 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag } from 'lucide-react';
 import EmptyState from '../../components/common/EmptyState';
+import Loader from '../../components/common/Loader';
 import Button from '../../components/common/Button';
 import ProductPrice from '../../components/common/ProductPrice';
-import { selectWishlistItems, removeFromWishlist, clearWishlist } from '../../redux/slices/wishlistSlice';
-import { addToCart } from '../../redux/slices/cartSlice';
+import { selectIsAuthenticated } from '../../redux/slices/authSlice';
+import { selectWishlistItems, setWishlistItems } from '../../redux/slices/wishlistSlice';
+import { useGetWishlistQuery } from '../../services/wishlistApi';
+import { useShopActions } from '../../hooks/useShopActions';
 
 const WishlistPage = () => {
   const dispatch = useDispatch();
+  const isAuthenticated = useSelector(selectIsAuthenticated);
   const items = useSelector(selectWishlistItems);
+  const { addProductToCart, removeProductFromWishlist, clearAllWishlist } = useShopActions();
+
+  const { data: serverWishlistData, isLoading: isLoadingServerWishlist } = useGetWishlistQuery(
+    undefined,
+    { skip: !isAuthenticated }
+  );
+
+  useEffect(() => {
+    if (isAuthenticated && Array.isArray(serverWishlistData?.data?.items)) {
+      dispatch(setWishlistItems(serverWishlistData.data.items));
+    }
+  }, [isAuthenticated, serverWishlistData, dispatch]);
 
   const handleAddToCart = (item) => {
-    dispatch(
-      addToCart({
-        productId: item.id,
-        variantId: item.variantId || 'default',
-        sellerId: item.sellerId || 'unknown',
-        sellerName: item.sellerName || 'Verified Orchard',
-        name: item.name,
-        price: item.price,
-        weight: item.weight || '100g',
-        image: item.image || '',
-        quantity: 1,
-        stock: 50,
-      })
-    );
+    addProductToCart({
+      productId: item.id,
+      variantId: item.variantId || 'default',
+      sellerId: item.sellerId || 'unknown',
+      sellerName: item.sellerName || 'Verified Orchard',
+      name: item.name,
+      slug: item.slug || '',
+      price: item.price,
+      mrp: item.price,
+      weight: item.weight || '100g',
+      image: item.image || '',
+      quantity: 1,
+      stock: item.stock ?? 50,
+    });
   };
+
+  if (isAuthenticated && isLoadingServerWishlist && items.length === 0) {
+    return <Loader message="Loading your saved fruits..." />;
+  }
 
   if (items.length === 0) {
     return (
@@ -53,7 +73,7 @@ const WishlistPage = () => {
 
         <button
           type="button"
-          onClick={() => dispatch(clearWishlist())}
+          onClick={clearAllWishlist}
           className="text-xs font-semibold text-tomato hover:text-tomato-dark inline-flex items-center gap-1.5 self-start sm:self-center cursor-pointer transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -116,7 +136,7 @@ const WishlistPage = () => {
 
               <button
                 type="button"
-                onClick={() => dispatch(removeFromWishlist(item.id))}
+                onClick={() => removeProductFromWishlist(item.id)}
                 className="w-full py-1 text-center text-[11px] font-medium text-ink-muted hover:text-tomato transition-colors cursor-pointer"
               >
                 Remove from wishlist

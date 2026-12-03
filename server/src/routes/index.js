@@ -5,6 +5,7 @@ const sellerRoutes = require('./seller.routes');
 const categoryRoutes = require('./category.routes');
 const productRoutes = require('./product.routes');
 const cartRoutes = require('./cart.routes');
+const wishlistRoutes = require('./wishlist.routes');
 const addressRoutes = require('./address.routes');
 const orderRoutes = require('./order.routes');
 const paymentRoutes = require('./payment.routes');
@@ -32,6 +33,9 @@ router.use('/products', productRoutes);
 
 // Cart endpoints at /api/v1/cart
 router.use('/cart', cartRoutes);
+
+// Wishlist endpoints at /api/v1/wishlist
+router.use('/wishlist', wishlistRoutes);
 
 // Address endpoints at /api/v1/addresses
 router.use('/addresses', addressRoutes);

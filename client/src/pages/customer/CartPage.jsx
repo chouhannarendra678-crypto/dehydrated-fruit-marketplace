@@ -13,15 +13,16 @@ import {
   updateQuantity,
   removeFromCart,
   clearCart,
+  setCartItems,
 } from '../../redux/slices/cartSlice';
 import {
   useGetCartQuery,
   useUpdateCartItemQuantityMutation,
   useRemoveCartItemMutation,
   useClearCartMutation,
-  useSyncGuestCartMutation,
   useValidateCheckoutMutation,
 } from '../../services/cartApi';
+import { mapServerCartItemsToClient, normalizeSellerGroups } from '../../utils/cartUtils';
 
 const CartPage = () => {
   const dispatch = useDispatch();
@@ -35,43 +36,54 @@ const CartPage = () => {
   const localSubtotal = useSelector(selectCartSubtotal);
 
   // Authenticated RTK Queries & Mutations
-  const { data: serverCartData, refetch } = useGetCartQuery(undefined, {
+  const { data: serverCartData, isLoading: isLoadingServerCart } = useGetCartQuery(undefined, {
     skip: !isAuthenticated,
   });
 
   const [updateServerQty] = useUpdateCartItemQuantityMutation();
   const [removeServerItem] = useRemoveCartItemMutation();
   const [clearServerCart] = useClearCartMutation();
-  const [syncGuestCart] = useSyncGuestCartMutation();
   const [validateCheckout, { data: validationResult }] = useValidateCheckoutMutation();
 
-  // On login or first mount with local cart items, sync with backend
+  // Hydrate Redux cart from MongoDB cart when authenticated data loads
+  useEffect(() => {
+    if (isAuthenticated && Array.isArray(serverCartData?.data?.items)) {
+      dispatch(setCartItems(mapServerCartItemsToClient(serverCartData.data.items)));
+    }
+  }, [isAuthenticated, serverCartData, dispatch]);
+
+  // Recalculate server totals whenever authenticated items change
   useEffect(() => {
     if (isAuthenticated && localCartItems.length > 0) {
-      syncGuestCart(localCartItems).unwrap().then(() => {
-        refetch();
-      }).catch((err) => console.error('Cart sync error:', err));
-    }
-  }, [isAuthenticated]);
-
-  // Recalculate server totals whenever items change
-  useEffect(() => {
-    if (localCartItems.length > 0) {
       validateCheckout({ items: localCartItems }).unwrap().catch(() => { });
     }
-  }, [localCartItems]);
+  }, [isAuthenticated, localCartItems, validateCheckout]);
+
+  const findServerItemId = (productId, variantId) => {
+    const fromServer = serverCartData?.data?.items?.find(
+      (i) =>
+        (i.product?._id === productId || i.product === productId) &&
+        (i.variant?._id === variantId || i.variant === variantId)
+    );
+    if (fromServer?._id) return fromServer._id;
+
+    const fromLocal = localCartItems.find(
+      (i) => i.productId === productId && i.variantId === variantId
+    );
+    return fromLocal?.serverItemId || null;
+  };
 
   const handleUpdateQuantity = async (productId, variantId, newQty) => {
     dispatch(updateQuantity({ productId, variantId, quantity: newQty }));
 
-    if (isAuthenticated && serverCartData?.data?.items) {
-      const serverItem = serverCartData.data.items.find(
-        (i) => (i.product?._id === productId || i.product === productId) &&
-          (i.variant?._id === variantId || i.variant === variantId)
-      );
-      if (serverItem?._id) {
+    if (isAuthenticated) {
+      const serverItemId = findServerItemId(productId, variantId);
+      if (serverItemId) {
         try {
-          await updateServerQty({ itemId: serverItem._id, quantity: newQty }).unwrap();
+          const res = await updateServerQty({ itemId: serverItemId, quantity: newQty }).unwrap();
+          if (Array.isArray(res?.data?.items)) {
+            dispatch(setCartItems(mapServerCartItemsToClient(res.data.items)));
+          }
         } catch (e) {
           console.error('Server qty update failed:', e);
         }
@@ -80,19 +92,17 @@ const CartPage = () => {
   };
 
   const handleRemove = async (productId, variantId) => {
+    const serverItemId = isAuthenticated ? findServerItemId(productId, variantId) : null;
     dispatch(removeFromCart({ productId, variantId }));
 
-    if (isAuthenticated && serverCartData?.data?.items) {
-      const serverItem = serverCartData.data.items.find(
-        (i) => (i.product?._id === productId || i.product === productId) &&
-          (i.variant?._id === variantId || i.variant === variantId)
-      );
-      if (serverItem?._id) {
-        try {
-          await removeServerItem(serverItem._id).unwrap();
-        } catch (e) {
-          console.error('Server item removal failed:', e);
+    if (isAuthenticated && serverItemId) {
+      try {
+        const res = await removeServerItem(serverItemId).unwrap();
+        if (Array.isArray(res?.data?.items)) {
+          dispatch(setCartItems(mapServerCartItemsToClient(res.data.items)));
         }
+      } catch (e) {
+        console.error('Server item removal failed:', e);
       }
     }
   };
@@ -110,7 +120,12 @@ const CartPage = () => {
     }
   };
 
-  if (localCartItems.length === 0) {
+  if (isAuthenticated && isLoadingServerCart && localCartItems.length === 0) {
+    return <Loader message="Loading your saved shopping cart..." />;
+  }
+
+  const serverItemsCount = serverCartData?.data?.items?.length || 0;
+  if (localCartItems.length === 0 && (!isAuthenticated || serverItemsCount === 0)) {
     return (
       <EmptyState
         icon={ShoppingBag}
@@ -124,15 +139,18 @@ const CartPage = () => {
 
   // Use server recalculations if available, otherwise compute fallbacks
   const serverSummary = validationResult?.data?.summary || serverCartData?.data?.summary;
-  const sellerGroups = validationResult?.data?.sellerGroups ||
-    serverCartData?.data?.sellerGroups ||
-    localSellerGroups.map((g) => ({
-      sellerId: g.sellerId,
-      sellerName: g.sellerName,
-      items: g.items,
-      subtotal: g.subtotal,
-      shippingFee: g.subtotal >= 500 ? 0 : 50,
-    }));
+  const rawServerGroups =
+    validationResult?.data?.sellerGroups || serverCartData?.data?.sellerGroups;
+  const sellerGroups =
+    rawServerGroups && rawServerGroups.length > 0
+      ? normalizeSellerGroups(rawServerGroups)
+      : localSellerGroups.map((g) => ({
+          sellerId: g.sellerId,
+          sellerName: g.sellerName,
+          items: g.items,
+          subtotal: g.subtotal,
+          shippingFee: g.subtotal >= 500 ? 0 : 50,
+        }));
 
   const subtotal = serverSummary?.subtotal ?? localSubtotal;
   const shipping = serverSummary?.totalShipping ?? sellerGroups.reduce((acc, g) => acc + (g.shippingFee || 0), 0);

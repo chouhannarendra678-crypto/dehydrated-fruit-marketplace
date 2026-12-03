@@ -62,6 +62,7 @@ export const cartApi = apiSlice.injectEndpoints({
 
 export const {
   useGetCartQuery,
+  useLazyGetCartQuery,
   useAddItemToCartMutation,
   useUpdateCartItemQuantityMutation,
   useRemoveCartItemMutation,
