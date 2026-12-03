@@ -1,6 +1,15 @@
 const Seller = require('../models/seller.model');
 const User = require('../models/user.model');
-const { ROLES, SELLER_STATUS } = require('../constants/roles.constants');
+const Product = require('../models/product.model');
+const SellerOrder = require('../models/sellerOrder.model');
+const Payout = require('../models/payout.model');
+const {
+  ROLES,
+  SELLER_STATUS,
+  PRODUCT_STATUS,
+  ORDER_STATUS,
+  PAYOUT_STATUS,
+} = require('../constants/roles.constants');
 
 class SellerService {
   /**
@@ -164,28 +173,75 @@ class SellerService {
   }
 
   /**
-   * Get basic dashboard metrics for vendor hub
+   * Get real-time dashboard metrics for vendor hub
    */
   async getSellerDashboardStats(sellerId) {
-    const seller = await Seller.findById(sellerId);
+    const [seller, activeProducts, totalProducts, pendingProducts, orders, processingPayouts] =
+      await Promise.all([
+        Seller.findById(sellerId),
+        Product.countDocuments({ seller: sellerId, status: PRODUCT_STATUS.APPROVED }),
+        Product.countDocuments({ seller: sellerId }),
+        Product.countDocuments({ seller: sellerId, status: PRODUCT_STATUS.PENDING_APPROVAL }),
+        SellerOrder.find({
+          seller: sellerId,
+          orderStatus: { $ne: ORDER_STATUS.CANCELLED },
+        })
+          .select('totalAmount sellerEarnings orderStatus payoutStatus')
+          .lean(),
+        Payout.find({
+          seller: sellerId,
+          status: PAYOUT_STATUS.PROCESSING,
+        })
+          .select('amount')
+          .lean(),
+      ]);
+
     if (!seller) {
       const error = new Error('Seller not found');
       error.statusCode = 404;
       throw error;
     }
 
-    // Metrics foundation for Phase 3
+    let grossSales = 0;
+    let availableBalance = 0;
+    let completedOrders = 0;
+    let pendingOrders = 0;
+
+    for (const order of orders) {
+      grossSales += Number(order.totalAmount || 0);
+      if (order.orderStatus === ORDER_STATUS.DELIVERED) {
+        completedOrders += 1;
+      } else {
+        pendingOrders += 1;
+      }
+      if (order.payoutStatus === PAYOUT_STATUS.PENDING) {
+        availableBalance += Number(order.sellerEarnings || 0);
+      }
+    }
+
+    const pendingPayout = processingPayouts.reduce(
+      (sum, p) => sum + Number(p.amount || 0),
+      0
+    );
+
+    const roundTwo = (val) => Math.round(val * 100) / 100;
+    const roundedGrossSales = roundTwo(grossSales);
+
     return {
       status: seller.status,
       isVerified: seller.isVerified,
       commissionRate: seller.commissionRate,
       rejectionReason: seller.rejectionReason,
-      totalSales: 0,
-      totalOrders: 0,
-      pendingOrders: 0,
-      activeProducts: 0,
-      availableBalance: 0,
-      pendingPayout: 0,
+      totalSales: roundedGrossSales,
+      grossSales: roundedGrossSales,
+      totalOrders: orders.length,
+      completedOrders,
+      pendingOrders,
+      activeProducts,
+      totalProducts,
+      pendingProducts,
+      availableBalance: roundTwo(availableBalance),
+      pendingPayout: roundTwo(pendingPayout),
     };
   }
 

@@ -118,7 +118,7 @@ const SellerSettingsPage = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div className="pb-4 border-b border-forest/15">
         <h1 className="text-2xl font-bold font-display text-forest">Business Verification & Payout Settings</h1>

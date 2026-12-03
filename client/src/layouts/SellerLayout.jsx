@@ -45,31 +45,31 @@ const SellerLayout = () => {
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-forest-dark/50 backdrop-blur-xs tablet:hidden"
+          className="fixed inset-0 z-40 bg-forest-deep/60 backdrop-blur-xs tablet:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Seller Sidebar (Matched to Admin Control Panel Theme) */}
       <aside
-        className={`fixed tablet:static inset-y-0 left-0 z-50 w-64 bg-oat-card border-r border-forest/15 flex flex-col transition-transform duration-200 ease-in-out tablet:translate-x-0 ${
+        className={`fixed tablet:static inset-y-0 left-0 z-50 w-64 bg-forest-dark text-oat flex flex-col border-r border-forest-deep transition-transform duration-200 ease-in-out tablet:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Sidebar Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-forest/15">
+        {/* Header */}
+        <div className="h-16 flex items-center justify-between px-6 border-b border-forest-deep">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-md bg-forest text-oat flex items-center justify-center font-bold text-base shadow-2xs font-display">
+            <div className="w-8 h-8 rounded-md bg-forest text-oat flex items-center justify-center font-bold text-sm font-display border border-forest-soft">
               <span className="text-tomato">D</span>F
             </div>
             <div>
-              <span className="font-bold text-sm font-display text-forest">Seller Portal</span>
-              <p className="text-[10px] text-ink-muted uppercase tracking-wider">Orchard Hub</p>
+              <span className="font-bold text-sm font-display text-white">Seller Portal</span>
+              <p className="text-[10px] text-oat-dark uppercase tracking-wider">Orchard Hub</p>
             </div>
           </Link>
           <button
             type="button"
-            className="tablet:hidden text-forest/60 hover:text-forest"
+            className="tablet:hidden text-oat/60 hover:text-white"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="w-5 h-5" />
@@ -77,11 +77,11 @@ const SellerLayout = () => {
         </div>
 
         {/* Vendor info badge */}
-        <div className="px-6 py-4 border-b border-forest/15 bg-oat/50">
-          <p className="text-xs font-bold text-forest truncate font-display">
+        <div className="px-6 py-4 border-b border-forest-deep bg-forest-deep/40">
+          <p className="text-xs font-bold text-white truncate font-display">
             {user?.name || 'Verified Vendor'}
           </p>
-          <span className="inline-flex items-center text-[10px] font-bold text-forest bg-forest/10 px-2 py-0.5 rounded-md border border-forest/20 mt-1">
+          <span className="inline-flex items-center text-[10px] font-bold text-tomato-light bg-tomato/20 px-2 py-0.5 rounded-md mt-1 border border-tomato/30 uppercase tracking-wider">
             Active Seller
           </span>
         </div>
@@ -99,29 +99,26 @@ const SellerLayout = () => {
                   `flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-md transition-colors ${
                     isActive
                       ? 'bg-forest text-white shadow-2xs font-bold'
-                      : 'text-forest/80 hover:bg-forest/10 hover:text-forest'
+                      : 'text-oat/70 hover:bg-forest/40 hover:text-white'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className="w-4 h-4 shrink-0 text-oat" />
                 <span>{item.name}</span>
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Sidebar Footer */}
-        <div className="p-3 border-t border-forest/15 space-y-1">
+        {/* Footer */}
+        <div className="p-3 border-t border-forest-deep space-y-1">
           <Link
             to="/"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-forest hover:bg-forest/10 rounded-md transition-colors"
+            className="flex items-center justify-between px-3 py-2 text-xs font-medium text-oat/70 hover:text-white rounded-md hover:bg-forest/40 transition-colors"
           >
-            <span className="flex items-center gap-2">
-              <Store className="w-4 h-4" />
-              View Marketplace
-            </span>
+            <span>Live Marketplace</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
           <button
@@ -138,16 +135,16 @@ const SellerLayout = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top bar for mobile */}
-        <div className="tablet:hidden h-14 bg-oat border-b border-forest/15 flex items-center justify-between px-4">
+        <div className="tablet:hidden h-14 bg-forest-dark border-b border-forest-deep text-oat flex items-center justify-between px-4">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="text-forest hover:text-forest-dark"
+            className="text-oat hover:text-white"
             aria-label="Open sidebar"
           >
             <Menu className="w-6 h-6" />
           </button>
-          <span className="font-bold text-sm font-display text-forest">Seller Portal</span>
+          <span className="font-bold text-sm font-display text-white">Seller Portal</span>
           <div className="w-6" />
         </div>
 
