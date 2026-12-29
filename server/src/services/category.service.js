@@ -2,7 +2,7 @@ const Category = require('../models/category.model');
 
 class CategoryService {
   async getAllCategories() {
-    return await Category.find({ isActive: true }).sort({ name: 1 });
+    return await Category.find({ isActive: true }).sort({ name: 1 }).lean();
   }
 
   async getCategoryBySlug(slug) {

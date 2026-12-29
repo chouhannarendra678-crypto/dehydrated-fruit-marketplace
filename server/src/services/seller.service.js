@@ -152,7 +152,8 @@ class SellerService {
       .select('-bankInfo -businessInfo.pan -businessInfo.gst')
       .populate('user', 'name avatar')
       .sort({ rating: -1, reviewCount: -1 })
-      .limit(Number(limit));
+      .limit(Number(limit))
+      .lean();
   }
 
   /**
@@ -271,7 +272,8 @@ class SellerService {
         .populate('user', 'name email phone')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Seller.countDocuments(query),
     ]);
 

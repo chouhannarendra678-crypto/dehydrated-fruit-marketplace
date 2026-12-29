@@ -9,6 +9,8 @@ const {
   forgotPassword,
   resetPassword,
   verifyEmail,
+  updateProfile,
+  changePassword,
 } = require('../controllers/auth.controller');
 const {
   validateSendRegisterOtp,
@@ -37,6 +39,8 @@ router.get('/verify-email/:token', verifyEmail);
 
 // Protected endpoints
 router.get('/me', authenticate, getMe);
+router.put('/profile', authenticate, updateProfile);
+router.put('/change-password', authenticate, changePassword);
 
 // Verification routes for role authorization tests
 router.get(

@@ -117,8 +117,25 @@ const ProductDetailsPage = () => {
   };
 
   const handleBuyNow = () => {
-    handleAddToCart();
-    navigate('/cart');
+    if (isOutOfStock) return;
+    navigate('/checkout', {
+      state: {
+        buyNowItem: {
+          productId: product._id,
+          variantId: activeVariant._id || 'default',
+          sellerId: seller._id || 'unknown',
+          sellerName: seller.storeName || 'Verified Orchard',
+          name: product.name,
+          slug: product.slug,
+          price: activeVariant.price,
+          mrp: activeVariant.mrp || activeVariant.price,
+          weight: activeVariant.weight,
+          image: product.images?.[0]?.url || '',
+          quantity,
+          stock: activeVariant.stock,
+        },
+      },
+    });
   };
 
   const handleToggleWishlist = () => {

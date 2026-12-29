@@ -150,6 +150,82 @@ const verifyEmail = asyncHandler(async (req, res) => {
   });
 });
 
+const User = require('../models/user.model');
+
+/**
+ * @desc    Update authenticated user's profile (name, phone)
+ * @route   PUT /api/v1/auth/profile
+ * @access  Private
+ */
+const updateProfile = asyncHandler(async (req, res) => {
+  const { name, phone } = req.body;
+  if (!name || !String(name).trim()) {
+    const err = new Error('Full name is required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    const err = new Error('User not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  user.name = String(name).trim();
+  if (phone !== undefined) {
+    user.phone = String(phone).trim();
+  }
+  await user.save();
+
+  return successResponse(res, {
+    statusCode: 200,
+    message: 'Profile updated successfully',
+    data: { user },
+  });
+});
+
+/**
+ * @desc    Change authenticated user's password
+ * @route   PUT /api/v1/auth/change-password
+ * @access  Private
+ */
+const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword) {
+    const err = new Error('Current password and new password are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (String(newPassword).length < 6) {
+    const err = new Error('New password must be at least 6 characters long.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user) {
+    const err = new Error('User not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const isMatch = await user.comparePassword(currentPassword);
+  if (!isMatch) {
+    const err = new Error('Current password is incorrect.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  return successResponse(res, {
+    statusCode: 200,
+    message: 'Password updated successfully',
+  });
+});
+
 module.exports = {
   sendRegisterOtp,
   registerCustomer,
@@ -160,4 +236,6 @@ module.exports = {
   forgotPassword,
   resetPassword,
   verifyEmail,
+  updateProfile,
+  changePassword,
 };

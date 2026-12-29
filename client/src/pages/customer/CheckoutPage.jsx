@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldCheck,
   ArrowLeft,
@@ -28,8 +28,23 @@ import { loadRazorpayScript } from '../../utils/loadRazorpay';
 const CheckoutPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const cartItems = useSelector(selectCartItems);
-  const sellerGroups = useSelector(selectCartItemsBySeller);
+  const cartSellerGroups = useSelector(selectCartItemsBySeller);
+
+  const buyNowItem = location.state?.buyNowItem || null;
+  const isBuyNow = Boolean(buyNowItem);
+  const checkoutItems = isBuyNow ? [buyNowItem] : cartItems;
+  const sellerGroups = isBuyNow
+    ? [
+        {
+          sellerId: buyNowItem.sellerId || 'unknown_seller',
+          sellerName: buyNowItem.sellerName || 'Verified Fruit Vendor',
+          items: [buyNowItem],
+          subtotal: (buyNowItem.price || 0) * (buyNowItem.quantity || 1),
+        },
+      ]
+    : cartSellerGroups;
 
   const { data: addressData } = useGetAddressesQuery();
   const [validateCheckout, { data: serverCalcData, isLoading: isValidating }] = useValidateCheckoutMutation();
@@ -56,17 +71,17 @@ const CheckoutPage = () => {
 
   // Trigger server recalculation whenever items or selected address changes
   useEffect(() => {
-    if (cartItems.length > 0) {
+    if (checkoutItems.length > 0) {
       validateCheckout({
-        items: cartItems,
+        items: checkoutItems,
         addressId: selectedAddressId || undefined,
       }).unwrap().catch((err) => {
         console.error('Checkout validation error:', err);
       });
     }
-  }, [cartItems, selectedAddressId]);
+  }, [checkoutItems.length, selectedAddressId]);
 
-  if (cartItems.length === 0 && !placedOrder) {
+  if (checkoutItems.length === 0 && !placedOrder) {
     return (
       <EmptyState
         title="No Items in Cart for Checkout"
@@ -79,13 +94,14 @@ const CheckoutPage = () => {
 
   const calculation = serverCalcData?.data;
   const calculatedSellerGroups = calculation?.sellerGroups || sellerGroups;
+  const fallbackSubtotal = checkoutItems.reduce((acc, i) => acc + i.price * i.quantity, 0);
   const calculatedSummary = calculation?.summary || {
-    subtotal: cartItems.reduce((acc, i) => acc + i.price * i.quantity, 0),
+    subtotal: fallbackSubtotal,
     totalShipping: sellerGroups.length * 50,
-    tax: Math.round(cartItems.reduce((acc, i) => acc + i.price * i.quantity, 0) * 0.05),
+    tax: Math.round(fallbackSubtotal * 0.05),
     discount: 0,
-    grandTotal: cartItems.reduce((acc, i) => acc + i.price * i.quantity, 0) * 1.05 + sellerGroups.length * 50,
-    totalItems: cartItems.reduce((acc, i) => acc + i.quantity, 0),
+    grandTotal: fallbackSubtotal * 1.05 + sellerGroups.length * 50,
+    totalItems: checkoutItems.reduce((acc, i) => acc + i.quantity, 0),
     isValidForCheckout: true,
     validationErrors: [],
   };
@@ -111,7 +127,7 @@ const CheckoutPage = () => {
       const orderRes = await createOrder({
         addressId: selectedAddressId,
         paymentMethod: selectedPaymentMethod,
-        items: cartItems,
+        items: checkoutItems,
       }).unwrap();
 
       const createdOrder = orderRes?.data?.order;
@@ -119,7 +135,7 @@ const CheckoutPage = () => {
 
       // If Cash on Delivery, checkout is complete
       if (selectedPaymentMethod === 'COD') {
-        dispatch(clearCart());
+        if (!isBuyNow) dispatch(clearCart());
         setPlacedOrder(createdOrder);
         setPaymentNotice('Payment method: Cash on Delivery. Order confirmed.');
         setIsProcessingPayment(false);
@@ -149,7 +165,7 @@ const CheckoutPage = () => {
                 razorpaySignature: response.razorpay_signature,
               }).unwrap();
 
-              dispatch(clearCart());
+              if (!isBuyNow) dispatch(clearCart());
               setPlacedOrder(verifyRes.data.order || createdOrder);
               setPaymentNotice(`Payment verified successfully via Razorpay (Ref: ${response.razorpay_payment_id})`);
             } catch (vErr) {
@@ -190,7 +206,7 @@ const CheckoutPage = () => {
         razorpayInstance.open();
       } else {
         // Fallback for sandboxed browser environments or development mode
-        dispatch(clearCart());
+        if (!isBuyNow) dispatch(clearCart());
         setPlacedOrder(createdOrder);
         setPaymentNotice('Master order created and verified for direct fulfillment.');
         setIsProcessingPayment(false);

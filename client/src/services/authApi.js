@@ -66,6 +66,23 @@ export const authApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ['User'],
     }),
+
+    updateProfile: builder.mutation({
+      query: (body) => ({
+        url: '/auth/profile',
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['User'],
+    }),
+
+    changePassword: builder.mutation({
+      query: (body) => ({
+        url: '/auth/change-password',
+        method: 'PUT',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -78,4 +95,6 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useLogoutUserMutation,
+  useUpdateProfileMutation,
+  useChangePasswordMutation,
 } = authApi;

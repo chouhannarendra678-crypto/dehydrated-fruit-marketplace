@@ -150,12 +150,6 @@ const HomePage = () => {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {spotlightList.length > 1 && (
-                    <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-forest/80 bg-forest/5 px-2 py-0.5 rounded-full border border-forest/10">
-                      <span className="w-1.5 h-1.5 rounded-full bg-tomato animate-ping"></span>
-                      <span>2s Rotation</span>
-                    </span>
-                  )}
                   <span className="text-[10px] font-semibold text-forest bg-forest/10 border border-forest/15 px-2 py-0.5 rounded-full">
                     Solar-Dried at 48°C
                   </span>

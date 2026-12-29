@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
 const helmet = require('helmet');
+const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 const env = require('./config/env.config');
 const apiRoutes = require('./routes');
@@ -16,6 +17,9 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+
+// Compress HTTP responses
+app.use(compression());
 
 // Rate limiting configurations (bypassed in test environment)
 const apiLimiter = rateLimit({
