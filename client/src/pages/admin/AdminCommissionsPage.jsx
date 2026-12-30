@@ -17,7 +17,7 @@ import {
   useGetAdminSellerCommissionsQuery,
   useUpdateAdminSellerCommissionMutation,
 } from '../../services/payoutApi';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
@@ -196,7 +196,7 @@ const AdminCommissionsPage = () => {
 
         {loadingSellers ? (
           <div className="py-16 flex justify-center">
-            <Loader text="Loading seller commission rates..." />
+            <TableSkeleton rows={5} cols={4} />
           </div>
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">

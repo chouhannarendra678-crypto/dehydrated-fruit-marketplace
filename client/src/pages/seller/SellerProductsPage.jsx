@@ -7,7 +7,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
@@ -106,7 +106,7 @@ const SellerProductsPage = () => {
 
       {/* Product List */}
       {isLoading ? (
-        <Loader message="Loading products..." />
+        <TableSkeleton rows={6} cols={5} />
       ) : products.length === 0 ? (
         <EmptyState
           icon={Package}

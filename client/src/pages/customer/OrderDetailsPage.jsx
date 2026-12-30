@@ -8,7 +8,7 @@ import {
   ArrowLeft,
   ShieldCheck,
 } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { DetailsSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import { useGetCustomerOrderByIdQuery, useCancelCustomerOrderMutation } from '../../services/orderApi';
@@ -42,7 +42,7 @@ const OrderDetailsPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading order details..." />;
+    return <DetailsSkeleton />;
   }
 
   if (error || !order) {

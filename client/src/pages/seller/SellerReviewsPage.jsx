@@ -3,7 +3,7 @@ import {
   Star,
   CornerDownRight,
 } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Pagination from '../../components/common/Pagination';
@@ -54,7 +54,7 @@ const SellerReviewsPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading customer reviews..." />;
+    return <ListSkeleton count={4} />;
   }
 
   return (

@@ -11,7 +11,7 @@ import {
   useGetSellerEarningsQuery,
   useGetSellerPayoutsQuery,
 } from '../../services/payoutApi';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
@@ -124,7 +124,7 @@ const SellerPayoutsPage = () => {
       <div className="bg-oat-card rounded-lg border border-forest/15 overflow-hidden shadow-2xs">
         {isLoading ? (
           <div className="py-16 flex justify-center">
-            <Loader message="Loading payout history..." />
+            <TableSkeleton rows={5} cols={4} />
           </div>
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">

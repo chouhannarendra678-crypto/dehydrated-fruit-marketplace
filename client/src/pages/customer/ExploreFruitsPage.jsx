@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useParams, useLocation, Link } from 'react-router-dom';
 import { SlidersHorizontal, Store, MapPin, ShieldCheck, Star } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { ProductGridSkeleton, SellerCardSkeleton } from '../../components/common/Skeleton';
 import ProductGrid from '../../components/common/ProductGrid';
 import ProductFilters from '../../components/common/ProductFilters';
 import ProductSort from '../../components/common/ProductSort';
@@ -265,7 +265,7 @@ const ExploreFruitsPage = ({ defaultTab = 'fruits' }) => {
             )}
 
             {prodsLoading ? (
-              <Loader message="Loading dehydrated fruit catalog..." />
+              <ProductGridSkeleton count={8} />
             ) : (
               <>
                 <ProductGrid
@@ -307,7 +307,7 @@ const ExploreFruitsPage = ({ defaultTab = 'fruits' }) => {
           )}
 
           {sellersLoading ? (
-            <Loader message="Loading certified fruit brands and producers..." />
+            <SellerCardSkeleton count={3} />
           ) : sellers.length === 0 ? (
             <EmptyState
               icon={Store}

@@ -3,7 +3,7 @@ import {
   Package,
   Search,
 } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Pagination from '../../components/common/Pagination';
@@ -86,7 +86,7 @@ const SellerOrdersPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading vendor orders..." />;
+    return <TableSkeleton rows={6} cols={5} />;
   }
 
   return (

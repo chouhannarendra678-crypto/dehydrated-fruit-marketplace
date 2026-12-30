@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   AlertTriangle,
 } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Pagination from '../../components/common/Pagination';
@@ -64,7 +64,7 @@ const AdminOrdersPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading marketplace orders..." />;
+    return <TableSkeleton rows={6} cols={5} />;
   }
 
   return (

@@ -17,7 +17,7 @@ import {
 import { useSelector } from 'react-redux';
 import ProductGrid from '../../components/common/ProductGrid';
 import ReviewList from '../../components/reviews/ReviewList';
-import Loader from '../../components/common/Loader';
+import { DetailsSkeleton, ProductGridSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 
 const SellerStorePage = () => {
@@ -61,7 +61,7 @@ const SellerStorePage = () => {
   };
 
   if (storeLoading) {
-    return <Loader message="Opening seller storefront..." />;
+    return <DetailsSkeleton />;
   }
 
   if (error || !storeData?.data?.store) {
@@ -183,7 +183,7 @@ const SellerStorePage = () => {
         </div>
 
         {prodsLoading ? (
-          <Loader message="Loading store harvest batches..." />
+          <ProductGridSkeleton count={8} />
         ) : products.length === 0 ? (
           <EmptyState
             icon={PackageOpen}

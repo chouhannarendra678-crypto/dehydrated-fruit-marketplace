@@ -3,7 +3,7 @@ import { Store, Image, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-re
 import { Link } from 'react-router-dom';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import {
   useGetSellerProfileQuery,
   useUpdateSellerProfileMutation,
@@ -30,7 +30,7 @@ const SellerStoreProfilePage = () => {
   }, [data]);
 
   if (isLoading) {
-    return <Loader message="Loading store profile..." />;
+    return <ListSkeleton count={3} />;
   }
 
   const seller = data?.data?.seller || {};

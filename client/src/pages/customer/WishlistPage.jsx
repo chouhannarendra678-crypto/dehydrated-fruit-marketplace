@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag } from 'lucide-react';
 import EmptyState from '../../components/common/EmptyState';
-import Loader from '../../components/common/Loader';
+import { ProductGridSkeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
 import ProductPrice from '../../components/common/ProductPrice';
 import { selectIsAuthenticated } from '../../redux/slices/authSlice';
@@ -46,7 +46,11 @@ const WishlistPage = () => {
   };
 
   if (isAuthenticated && isLoadingServerWishlist && items.length === 0) {
-    return <Loader message="Loading your saved fruits..." />;
+    return (
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <ProductGridSkeleton count={4} />
+      </div>
+    );
   }
 
   if (items.length === 0) {

@@ -15,7 +15,7 @@ import {
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
 } from '../../services/categoryApi';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
@@ -125,7 +125,7 @@ const AdminCategoriesPage = () => {
       {/* Categories Grid */}
       {isLoading ? (
         <div className="py-24 flex justify-center">
-          <Loader text="Loading fruit categories..." />
+          <TableSkeleton rows={5} cols={4} />
         </div>
       ) : error ? (
         <div className="p-6 text-center text-tomato text-sm">

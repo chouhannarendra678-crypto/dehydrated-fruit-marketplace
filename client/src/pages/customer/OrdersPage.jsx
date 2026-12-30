@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, Store, Clock, ChevronRight, AlertCircle, CheckCircle2, Truck } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Pagination from '../../components/common/Pagination';
@@ -37,7 +37,11 @@ const OrdersPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Retrieving your orders..." />;
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        <ListSkeleton count={4} />
+      </div>
+    );
   }
 
   if (orders.length === 0) {

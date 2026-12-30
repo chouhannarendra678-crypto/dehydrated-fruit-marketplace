@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
@@ -109,7 +109,7 @@ const AdminProductsPage = () => {
 
       {/* Products Table / Cards */}
       {isLoading ? (
-        <Loader message="Loading products for moderation..." />
+        <TableSkeleton rows={6} cols={5} />
       ) : products.length === 0 ? (
         <EmptyState
           icon={Package}

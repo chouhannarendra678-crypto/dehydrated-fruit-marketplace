@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, ArrowRight, Trash2, ShieldCheck } from 'lucide-react';
 import EmptyState from '../../components/common/EmptyState';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import SellerCartGroup from '../../components/cart/SellerCartGroup';
 import CartSummary from '../../components/cart/CartSummary';
 import {
@@ -121,7 +121,11 @@ const CartPage = () => {
   };
 
   if (isAuthenticated && isLoadingServerCart && localCartItems.length === 0) {
-    return <Loader message="Loading your saved shopping cart..." />;
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-8">
+        <ListSkeleton count={3} />
+      </div>
+    );
   }
 
   const serverItemsCount = serverCartData?.data?.items?.length || 0;

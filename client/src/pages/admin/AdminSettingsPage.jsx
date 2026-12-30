@@ -15,7 +15,7 @@ import {
   useGetPlatformSettingsQuery,
   useUpdatePlatformSettingsMutation,
 } from '../../services/adminApi';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 
 const AdminSettingsPage = () => {
   const { data, isLoading, error } = useGetPlatformSettingsQuery();
@@ -68,7 +68,7 @@ const AdminSettingsPage = () => {
   if (isLoading) {
     return (
       <div className="py-24 flex justify-center">
-        <Loader text="Loading marketplace settings..." />
+        <ListSkeleton count={3} />
       </div>
     );
   }

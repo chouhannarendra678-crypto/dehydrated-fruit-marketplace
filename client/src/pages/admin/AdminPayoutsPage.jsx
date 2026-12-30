@@ -20,7 +20,7 @@ import {
   useGenerateAdminPayoutMutation,
   useUpdateAdminPayoutStatusMutation,
 } from '../../services/payoutApi';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
@@ -284,7 +284,7 @@ const AdminPayoutsPage = () => {
       <div className="bg-oat-card rounded-xl border border-forest/15 overflow-hidden shadow-2xs">
         {isLoading ? (
           <div className="py-16 flex justify-center">
-            <Loader text="Loading marketplace payouts..." />
+            <TableSkeleton rows={6} cols={5} />
           </div>
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">

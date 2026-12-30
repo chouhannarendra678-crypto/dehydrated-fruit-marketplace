@@ -14,7 +14,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
-import Loader from '../../components/common/Loader';
+import { DetailsSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import ProductGallery from '../../components/common/ProductGallery';
 import ProductPrice from '../../components/common/ProductPrice';
@@ -73,7 +73,7 @@ const ProductDetailsPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading dried fruit product..." />;
+    return <DetailsSkeleton />;
   }
 
   if (error || !product) {

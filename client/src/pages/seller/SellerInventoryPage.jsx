@@ -11,7 +11,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import { useGetSellerProductsQuery } from '../../services/productApi';
@@ -108,7 +108,7 @@ const SellerInventoryPage = () => {
   }, [inventoryItems, searchTerm, stockFilter]);
 
   if (isLoading) {
-    return <Loader message="Loading orchard inventory &amp; variant batches..." />;
+    return <TableSkeleton rows={6} cols={5} />;
   }
 
   return (

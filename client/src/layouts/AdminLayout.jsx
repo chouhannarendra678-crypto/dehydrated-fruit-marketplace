@@ -152,7 +152,9 @@ const AdminLayout = () => {
 
         {/* Dynamic page content */}
         <main className="flex-1 overflow-y-auto p-4 tablet:p-8 bg-oat">
-          <Outlet />
+          <div className="animate-fade-in">
+            <Outlet />
+          </div>
         </main>
       </div>
 

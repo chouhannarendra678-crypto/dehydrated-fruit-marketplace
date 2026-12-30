@@ -15,7 +15,7 @@ import {
   useGetCustomersQuery,
   useGetCustomerByIdQuery,
 } from '../../services/adminApi';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton, TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 
@@ -74,7 +74,7 @@ const AdminCustomersPage = () => {
       <div className="bg-oat-card rounded-xl border border-forest/15 overflow-hidden shadow-2xs">
         {isLoading ? (
           <div className="py-20 flex justify-center">
-            <Loader text="Loading customer accounts..." />
+            <TableSkeleton rows={6} cols={5} />
           </div>
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">
@@ -168,7 +168,7 @@ const AdminCustomersPage = () => {
         >
           {loadingDetails ? (
             <div className="py-12 flex justify-center">
-              <Loader text="Loading customer details and orders..." />
+              <ListSkeleton count={3} />
             </div>
           ) : customerDetail ? (
             <div className="space-y-4 pt-2 text-xs">

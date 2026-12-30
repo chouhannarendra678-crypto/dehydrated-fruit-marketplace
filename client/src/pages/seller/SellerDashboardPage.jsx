@@ -19,7 +19,7 @@ import {
   useGetSellerProfileQuery,
   useGetSellerDashboardStatsQuery,
 } from '../../services/sellerApi';
-import Loader from '../../components/common/Loader';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
 
 const SellerDashboardPage = () => {
@@ -29,7 +29,7 @@ const SellerDashboardPage = () => {
   if (profileLoading || statsLoading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <Loader size="lg" message="Loading vendor portal..." />
+        <DashboardSkeleton />
       </div>
     );
   }

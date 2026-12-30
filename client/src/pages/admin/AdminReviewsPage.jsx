@@ -10,7 +10,7 @@ import {
   Store,
   Package,
 } from 'lucide-react';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Button from '../../components/common/Button';
 import Pagination from '../../components/common/Pagination';
@@ -68,7 +68,7 @@ const AdminReviewsPage = () => {
   };
 
   if (isLoading) {
-    return <Loader message="Loading reviews for moderation..." />;
+    return <ListSkeleton count={4} />;
   }
 
   return (

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import Button from '../../components/common/Button';
 import ProductCard from '../../components/common/ProductCard';
-import Loader from '../../components/common/Loader';
+import { ProductGridSkeleton, ProductRowSkeleton, SellerCardSkeleton } from '../../components/common/Skeleton';
 import { useGetPublicProductsQuery } from '../../services/productApi';
 import { useGetCategoriesQuery } from '../../services/categoryApi';
 import { useGetPublicSellersQuery } from '../../services/sellerApi';
@@ -329,9 +329,9 @@ const HomePage = () => {
 
         {/* Infinite Product Marquee Carousel Track */}
         {featuredLoading ? (
-          <Loader message="Loading featured fruits..." />
+          <ProductRowSkeleton count={5} />
         ) : marqueeList.length === 0 ? null : (
-          <div className="overflow-hidden py-1.5 relative group w-full max-w-full">
+          <div className="overflow-hidden py-1.5 relative group w-full max-w-full animate-fade-in">
             {/* Smooth Edge Gradient Fade Masks */}
             <div className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-16 bg-gradient-to-r from-oat to-transparent z-10 hidden sm:block" />
             <div className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-16 bg-gradient-to-l from-oat to-transparent z-10 hidden sm:block" />
@@ -409,7 +409,7 @@ const HomePage = () => {
         </div>
 
         {prodLoading ? (
-          <Loader message="Loading fresh fruit catalog..." />
+          <ProductGridSkeleton count={8} />
         ) : products.length === 0 ? (
           <div className="p-8 text-center bg-oat-card border border-forest/15 rounded-lg text-ink-muted text-sm">
             No dehydrated fruits currently available. Please check back shortly.
@@ -445,7 +445,7 @@ const HomePage = () => {
         </div>
 
         {sellersLoading ? (
-          <Loader message="Loading certified sellers..." />
+          <SellerCardSkeleton count={3} />
         ) : featuredSellers.length === 0 ? null : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {featuredSellers.map((s) => (

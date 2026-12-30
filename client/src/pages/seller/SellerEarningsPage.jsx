@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { useGetSellerEarningsQuery } from '../../services/payoutApi';
-import Loader from '../../components/common/Loader';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import { Link } from 'react-router-dom';
 
@@ -20,7 +20,7 @@ const SellerEarningsPage = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader size="lg" message="Loading financial ledger and earnings..." />
+        <DashboardSkeleton />
       </div>
     );
   }

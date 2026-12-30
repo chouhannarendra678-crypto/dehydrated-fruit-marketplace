@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
-import Loader from '../../components/common/Loader';
+import { ListSkeleton } from '../../components/common/Skeleton';
 import {
   useGetSellerProfileQuery,
   useUpdateSellerProfileMutation,
@@ -72,7 +72,7 @@ const SellerSettingsPage = () => {
   }, [data]);
 
   if (isLoading) {
-    return <Loader message="Loading seller settings..." />;
+    return <ListSkeleton count={3} />;
   }
 
   const handleSubmit = async (e) => {

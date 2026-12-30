@@ -7,7 +7,7 @@ import {
   Search,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Loader from '../../components/common/Loader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
@@ -108,7 +108,7 @@ const AdminSellersPage = () => {
 
       {/* Sellers List */}
       {isLoading ? (
-        <Loader message="Loading seller registry..." />
+        <TableSkeleton rows={6} cols={5} />
       ) : sellers.length === 0 ? (
         <EmptyState
           icon={Users}

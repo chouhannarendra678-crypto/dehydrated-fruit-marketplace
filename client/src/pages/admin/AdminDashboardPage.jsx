@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useGetDashboardStatsQuery } from '../../services/adminApi';
-import Loader from '../../components/common/Loader';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 
 const AdminDashboardPage = () => {
   const { data, isLoading, error } = useGetDashboardStatsQuery();
@@ -18,7 +18,7 @@ const AdminDashboardPage = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-24">
-        <Loader size="lg" message="Loading executive marketplace analytics..." />
+        <DashboardSkeleton />
       </div>
     );
   }
