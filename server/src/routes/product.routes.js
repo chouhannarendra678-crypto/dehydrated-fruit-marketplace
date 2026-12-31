@@ -9,6 +9,8 @@ const {
   adminGetAllProducts,
   adminUpdateProductStatus,
   uploadProductImage,
+  setProductOffer,
+  removeProductOffer,
 } = require('../controllers/product.controller');
 const {
   validateProductInput,
@@ -60,6 +62,22 @@ router.delete(
   authenticate,
   isApprovedSellerOrAdmin,
   deleteProduct
+);
+
+router.put(
+  '/:id/offer',
+  authenticate,
+  isSeller,
+  isApprovedSeller,
+  setProductOffer
+);
+
+router.delete(
+  '/:id/offer',
+  authenticate,
+  isSeller,
+  isApprovedSeller,
+  removeProductOffer
 );
 
 router.post(

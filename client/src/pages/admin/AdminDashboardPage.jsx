@@ -142,9 +142,8 @@ const AdminDashboardPage = () => {
             <div className="flex justify-between items-center">
               <span className="text-xs font-medium text-ink-muted">Seller Onboarding</span>
               <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                  pendingApprovals.sellers > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
-                }`}
+                className={`px-2 py-0.5 rounded-md text-xs font-bold ${pendingApprovals.sellers > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
+                  }`}
               >
                 {pendingApprovals.sellers || 0} Pending
               </span>
@@ -163,9 +162,8 @@ const AdminDashboardPage = () => {
             <div className="flex justify-between items-center">
               <span className="text-xs font-medium text-ink-muted">Fruit Submissions</span>
               <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                  pendingApprovals.products > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
-                }`}
+                className={`px-2 py-0.5 rounded-md text-xs font-bold ${pendingApprovals.products > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
+                  }`}
               >
                 {pendingApprovals.products || 0} Pending
               </span>
@@ -184,9 +182,8 @@ const AdminDashboardPage = () => {
             <div className="flex justify-between items-center">
               <span className="text-xs font-medium text-ink-muted">Payout Queue</span>
               <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                  pendingApprovals.payouts > 0 ? 'bg-forest/10 text-forest border border-forest/20' : 'bg-oat text-forest'
-                }`}
+                className={`px-2 py-0.5 rounded-md text-xs font-bold ${pendingApprovals.payouts > 0 ? 'bg-forest/10 text-forest border border-forest/20' : 'bg-oat text-forest'
+                  }`}
               >
                 {pendingApprovals.payouts || 0} Batches
               </span>
@@ -205,9 +202,8 @@ const AdminDashboardPage = () => {
             <div className="flex justify-between items-center">
               <span className="text-xs font-medium text-ink-muted">Customer Feedback</span>
               <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold ${
-                  pendingApprovals.reviews > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
-                }`}
+                className={`px-2 py-0.5 rounded-md text-xs font-bold ${pendingApprovals.reviews > 0 ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20' : 'bg-oat text-forest'
+                  }`}
               >
                 {pendingApprovals.reviews || 0} Pending
               </span>
@@ -245,7 +241,7 @@ const AdminDashboardPage = () => {
                     <p className="text-[11px] text-ink-muted">{ord.customerName} • {new Date(ord.createdAt).toLocaleDateString('en-IN')}</p>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold font-display text-xs text-forest">₹{ord.totalAmount?.toLocaleString('en-IN')}</span>
+                    <span className="font-bold font-display text-xs text-forest">₹{ord.grandTotal?.toLocaleString('en-IN')}</span>
                     <span className="block text-[10px] uppercase font-bold text-forest">{ord.orderStatus}</span>
                   </div>
                 </div>
@@ -278,12 +274,11 @@ const AdminDashboardPage = () => {
                   </div>
                   <div>
                     <span
-                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold ${
-                        s.status === 'APPROVED'
+                      className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold ${s.status === 'APPROVED'
                           ? 'bg-forest/10 text-forest border border-forest/20'
                           : s.status === 'PENDING'
-                          ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20'
-                          : 'bg-tomato/10 text-tomato border border-tomato/20'
+                            ? 'bg-[#C88E2D]/10 text-[#C88E2D] border border-[#C88E2D]/20'
+                            : 'bg-tomato/10 text-tomato border border-tomato/20'
                         }`}
                     >
                       {s.status}

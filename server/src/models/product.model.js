@@ -129,6 +129,28 @@ const productSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    offer: {
+      title: {
+        type: String,
+        trim: true,
+        maxlength: [80, 'Offer title cannot exceed 80 characters'],
+        default: '',
+      },
+      discountPercent: {
+        type: Number,
+        min: [0, 'Discount cannot be negative'],
+        max: [90, 'Discount cannot exceed 90%'],
+        default: 0,
+      },
+      startAt: {
+        type: Date,
+        default: null,
+      },
+      endAt: {
+        type: Date,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,

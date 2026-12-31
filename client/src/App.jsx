@@ -8,6 +8,7 @@ import {
 } from './redux/slices/authSlice';
 import { useGetMeQuery } from './services/authApi';
 import { useAuthPersistenceSync } from './hooks/useAuthPersistenceSync';
+import AiChatWidget from './components/common/AiChatWidget';
 
 function App() {
   const isAuthenticated = useSelector(selectIsAuthenticated);
@@ -35,6 +36,7 @@ function App() {
   return (
     <div className="min-h-screen bg-oat text-ink">
       <AppRoutes />
+      <AiChatWidget />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import ProductPrice from '../../components/common/ProductPrice';
 import ProductRating from '../../components/common/ProductRating';
 import Button from '../../components/common/Button';
 import ReviewList from '../../components/reviews/ReviewList';
+import AiFruitInsights from '../../components/product/AiFruitInsights';
 import { useGetProductBySlugQuery } from '../../services/productApi';
 import {
   useGetProductReviewsQuery,
@@ -318,6 +319,9 @@ const ProductDetailsPage = () => {
               <span>Multi-Vendor Combined Cart</span>
             </div>
           </div>
+
+          {/* AI Fruit Guide */}
+          <AiFruitInsights fruitName={product.name} />
         </div>
       </div>
 

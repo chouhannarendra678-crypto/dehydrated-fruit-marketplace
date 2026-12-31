@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, ShieldCheck, Star } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import ProductPrice from './ProductPrice';
+import OfferCountdown from './OfferCountdown';
 import { selectIsInWishlist } from '../../redux/slices/wishlistSlice';
 import { useShopActions } from '../../hooks/useShopActions';
 
@@ -23,6 +24,19 @@ const ProductCard = ({ product }) => {
 
   const thumbnail = product.images?.[0]?.url || FALLBACK_IMAGE;
   const seller = product.seller || {};
+
+  const now = Date.now();
+  const hasActiveOffer =
+    product.offer &&
+    product.offer.discountPercent > 0 &&
+    product.offer.endAt &&
+    new Date(product.offer.endAt).getTime() > now &&
+    (!product.offer.startAt || new Date(product.offer.startAt).getTime() <= now);
+
+  const effectivePrice = hasActiveOffer
+    ? Math.max(1, Math.round(defaultVariant.price * (1 - product.offer.discountPercent / 100)))
+    : defaultVariant.price;
+  const effectiveMrp = hasActiveOffer ? defaultVariant.price : defaultVariant.mrp;
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -94,6 +108,11 @@ const ProductCard = ({ product }) => {
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
           />
+          {hasActiveOffer && (
+            <span className="absolute top-2.5 left-2.5 z-10 text-[10px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-full bg-rose-600 text-white shadow-sm">
+              {product.offer.discountPercent}% OFF
+            </span>
+          )}
           {!product.addedSugar && (
             <span className="absolute bottom-2 left-2 text-[9px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-xs bg-forest/90 text-oat backdrop-blur-xs shadow-2xs">
               Zero Added Sugar
@@ -128,8 +147,8 @@ const ProductCard = ({ product }) => {
             </h3>
           </Link>
 
-          {/* Weight variant chip */}
-          <div className="flex items-center gap-1.5 text-xs">
+          {/* Weight variant chip & Live Offer Countdown */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-[10px] font-semibold text-forest bg-forest/5 border border-forest/15 px-1.5 py-0.5 rounded-xs">
               {defaultVariant.weight}
             </span>
@@ -139,6 +158,11 @@ const ProductCard = ({ product }) => {
               </span>
             )}
           </div>
+          {hasActiveOffer && (
+            <div className="pt-0.5">
+              <OfferCountdown endAt={product.offer.endAt} compact />
+            </div>
+          )}
         </div>
       </div>
 
@@ -146,7 +170,7 @@ const ProductCard = ({ product }) => {
       <div className="p-3 sm:p-3.5 pt-0 border-t border-forest/10 mt-1 flex items-center justify-between gap-1.5">
         <div className="min-w-0">
           <span className="text-[8px] text-ink-muted block uppercase tracking-wider font-semibold">Starts at</span>
-          <ProductPrice price={defaultVariant.price} mrp={defaultVariant.mrp} size="sm" />
+          <ProductPrice price={effectivePrice} mrp={effectiveMrp} size="sm" />
         </div>
 
         <button

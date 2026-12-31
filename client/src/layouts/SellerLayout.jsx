@@ -11,6 +11,7 @@ import {
   Star,
   Store,
   Settings,
+  Tag,
   LogOut,
   Menu,
   X,
@@ -31,6 +32,7 @@ const SellerLayout = () => {
   const navItems = [
     { name: 'Dashboard', path: '/seller/dashboard', icon: LayoutDashboard },
     { name: 'Products', path: '/seller/products', icon: Package },
+    { name: 'Offers', path: '/seller/offers', icon: Tag },
     { name: 'Orders', path: '/seller/orders', icon: ShoppingBag },
     { name: 'Inventory', path: '/seller/inventory', icon: Boxes },
     { name: 'Earnings', path: '/seller/earnings', icon: DollarSign },

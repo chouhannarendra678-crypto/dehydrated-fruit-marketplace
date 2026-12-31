@@ -69,8 +69,19 @@ class CartService {
         effectiveQuantity = availableStock;
       }
 
-      const unitPrice = variant.price;
-      const mrp = variant.mrp || variant.price;
+      const now = new Date();
+      const hasActiveOffer =
+        product.offer &&
+        product.offer.discountPercent > 0 &&
+        product.offer.endAt &&
+        new Date(product.offer.endAt) > now &&
+        (!product.offer.startAt || new Date(product.offer.startAt) <= now);
+
+      const basePrice = variant.price;
+      const unitPrice = hasActiveOffer
+        ? Math.max(1, Math.round(basePrice * (1 - product.offer.discountPercent / 100)))
+        : basePrice;
+      const mrp = variant.mrp || basePrice;
       const itemTotal = unitPrice * effectiveQuantity;
 
       evaluatedItems.push({

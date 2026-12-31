@@ -51,7 +51,7 @@ class AdminService {
     ] = await Promise.all([
       // Master orders
       Order.find({ orderStatus: { $ne: ORDER_STATUS.CANCELLED } })
-        .select('totalAmount orderStatus createdAt')
+        .select('grandTotal orderStatus createdAt')
         .lean(),
 
       // Seller orders for platform commission and payouts
@@ -108,7 +108,7 @@ class AdminService {
     };
 
     for (const ord of allOrders) {
-      totalGMV += Number(ord.totalAmount || 0);
+      totalGMV += Number(ord.grandTotal || 0);
       if (orderStatusCounts[ord.orderStatus] !== undefined) {
         orderStatusCounts[ord.orderStatus]++;
       }
@@ -198,7 +198,7 @@ class AdminService {
         orderNumber: ord.orderNumber,
         customerName: ord.customer?.name || 'Customer',
         customerEmail: ord.customer?.email || '',
-        totalAmount: ord.totalAmount,
+        totalAmount: ord.grandTotal ?? ord.totalAmount ?? 0,
         orderStatus: ord.orderStatus,
         paymentStatus: ord.paymentStatus,
         createdAt: ord.createdAt,

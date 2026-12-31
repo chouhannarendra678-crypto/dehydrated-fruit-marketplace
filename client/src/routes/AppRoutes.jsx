@@ -29,6 +29,7 @@ import ProfilePage from '../pages/customer/ProfilePage';
 // Seller Pages
 import SellerDashboardPage from '../pages/seller/SellerDashboardPage';
 import SellerProductsPage from '../pages/seller/SellerProductsPage';
+import SellerOffersPage from '../pages/seller/SellerOffersPage';
 import SellerOrdersPage from '../pages/seller/SellerOrdersPage';
 import SellerInventoryPage from '../pages/seller/SellerInventoryPage';
 import SellerEarningsPage from '../pages/seller/SellerEarningsPage';
@@ -153,6 +154,7 @@ const AppRoutes = () => {
         <Route index element={<SellerDashboardPage />} />
         <Route path="dashboard" element={<SellerDashboardPage />} />
         <Route path="products" element={<SellerProductsPage />} />
+        <Route path="offers" element={<SellerOffersPage />} />
         <Route path="orders" element={<SellerOrdersPage />} />
         <Route path="inventory" element={<SellerInventoryPage />} />
         <Route path="earnings" element={<SellerEarningsPage />} />
