@@ -1,4 +1,5 @@
 const Product = require('../models/product.model');
+const notificationService = require('./notification.service');
 const ProductVariant = require('../models/productVariant.model');
 const Category = require('../models/category.model');
 const Seller = require('../models/seller.model');
@@ -68,6 +69,15 @@ class ProductService {
     product.minPrice = minPrice === Infinity ? 0 : minPrice;
     product.totalStock = totalStock;
     await product.save();
+
+    notificationService
+      .notifyAdmins({
+        title: 'New Product Added',
+        message: `${sellerStoreName || 'A seller'} added a new product: "${product.name}".`,
+        type: 'NEW_PRODUCT',
+        link: '/admin/products',
+      })
+      .catch((err) => console.error('[Notification Error - createProduct]:', err.message));
 
     return await product.populate([
       { path: 'category', select: 'name slug' },

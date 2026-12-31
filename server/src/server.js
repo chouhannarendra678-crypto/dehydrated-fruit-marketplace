@@ -1,6 +1,7 @@
 const app = require('./app');
 const env = require('./config/env.config');
 const connectDB = require('./config/db.config');
+const { initSocket } = require('./config/socket');
 
 const startServer = async () => {
   const server = app.listen(env.PORT, () => {
@@ -11,6 +12,9 @@ const startServer = async () => {
     console.log(`Health check: http://localhost:${env.PORT}/api/v1/health`);
     console.log(`=================================================`);
   });
+
+  // Initialize Socket.IO
+  initSocket(server);
 
   // Connect to MongoDB asynchronously (auto-seeding disabled so deleted data is never regenerated)
   connectDB().catch((err) => {

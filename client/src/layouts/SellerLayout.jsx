@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, Link } from 'react-router-dom';
+import NotificationBell from '../components/navigation/NotificationBell';
 import { useSelector } from 'react-redux';
 import {
   LayoutDashboard,
@@ -147,7 +148,7 @@ const SellerLayout = () => {
             <Menu className="w-6 h-6" />
           </button>
           <span className="font-bold text-sm font-display text-white">Seller Portal</span>
-          <div className="w-6" />
+          <NotificationBell />
         </div>
 
         {/* Dynamic page content */}

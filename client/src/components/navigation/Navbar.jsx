@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import SearchBar from './SearchBar';
 import CartIcon from './CartIcon';
 import UserMenu from './UserMenu';
+import NotificationBell from './NotificationBell';
 import { selectWishlistCount } from '../../redux/slices/wishlistSlice';
 import { selectCurrentUser, selectIsAuthenticated } from '../../redux/slices/authSlice';
 import { getDefaultRouteForRole } from '../../constants/roles';
@@ -125,6 +126,9 @@ const Navbar = () => {
 
             {/* Cart Icon */}
             <CartIcon />
+
+            {/* Notification Bell */}
+            <NotificationBell />
 
             {/* User Menu */}
             <UserMenu />

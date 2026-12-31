@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useGetDashboardStatsQuery } from '../../services/adminApi';
 import { DashboardSkeleton } from '../../components/common/Skeleton';
+import NotificationBell from '../../components/navigation/NotificationBell';
 
 const AdminDashboardPage = () => {
   const { data, isLoading, error } = useGetDashboardStatsQuery();
@@ -52,6 +53,7 @@ const AdminDashboardPage = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <NotificationBell className="hidden tablet:block" />
           <Link
             to="/admin/settings"
             className="px-3.5 py-1.5 bg-oat-card hover:bg-oat-dark/30 text-forest border border-forest/20 rounded-md text-xs font-semibold transition-colors"

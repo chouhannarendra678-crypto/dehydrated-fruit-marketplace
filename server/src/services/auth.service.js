@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const User = require('../models/user.model');
+const notificationService = require('./notification.service');
 const OtpVerification = require('../models/otp.model');
 const env = require('../config/env.config');
 const {
@@ -154,6 +155,15 @@ class AuthService {
 
     const token = user.generateAuthToken();
 
+    notificationService
+      .notifyAdmins({
+        title: 'New Customer Registered',
+        message: `${user.name} (${user.email}) joined as a customer.`,
+        type: 'NEW_USER',
+        link: '/admin/users',
+      })
+      .catch((err) => console.error('[Notification Error - registerCustomer]:', err.message));
+
     return {
       user,
       token,
@@ -186,6 +196,15 @@ class AuthService {
     });
 
     const token = user.generateAuthToken();
+
+    notificationService
+      .notifyAdmins({
+        title: 'New Seller Registered',
+        message: `${user.storeName || user.name} (${user.email}) registered as a seller.`,
+        type: 'NEW_USER',
+        link: '/admin/sellers',
+      })
+      .catch((err) => console.error('[Notification Error - registerSeller]:', err.message));
 
     return {
       user,

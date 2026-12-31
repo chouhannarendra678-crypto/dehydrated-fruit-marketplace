@@ -9,6 +9,7 @@ const cartService = require('./cart.service');
 const commissionService = require('./commission.service');
 const { calculateCommission } = require('../utils/calculateCommission');
 const { ORDER_STATUS, PAYMENT_STATUS, PAYOUT_STATUS } = require('../constants/roles.constants');
+const notificationService = require('./notification.service');
 
 class OrderService {
   /**
@@ -221,6 +222,19 @@ class OrderService {
 
     // 7. Clear user's shopping cart
     await cartService.clearCart(customerId);
+
+    // 8. Notify each seller in real-time about the new order
+    Promise.all(
+      distinctSellerIds.map((sellerId) =>
+        notificationService.createNotification({
+          recipient: sellerId,
+          title: 'New Order Received',
+          message: `You have received a new order (${orderNumber}).`,
+          type: 'ORDER_PLACED',
+          link: '/seller/orders',
+        })
+      )
+    ).catch((err) => console.error('[Notification Error - createOrder]:', err.message));
 
     return await masterOrder.populate([
       {
@@ -476,6 +490,19 @@ class OrderService {
     }
 
     await Order.findByIdAndUpdate(sellerOrder.masterOrder, { orderStatus: masterStatus });
+
+    // Notify customer about order status update / confirmation
+    if (sellerOrder.customer) {
+      notificationService
+        .createNotification({
+          recipient: sellerOrder.customer,
+          title: `Order ${status}`,
+          message: `Your order (${sellerOrder.sellerOrderNumber}) is now ${status}.`,
+          type: status === ORDER_STATUS.CONFIRMED ? 'ORDER_CONFIRMED' : 'ORDER_STATUS',
+          link: `/orders/${sellerOrder.masterOrder}`,
+        })
+        .catch((err) => console.error('[Notification Error - updateSellerOrderStatus]:', err.message));
+    }
 
     return sellerOrder;
   }

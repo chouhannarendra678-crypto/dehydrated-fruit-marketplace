@@ -14,6 +14,7 @@ const payoutRoutes = require('./payout.routes');
 const commissionRoutes = require('./commission.routes');
 const adminRoutes = require('./admin.routes');
 const aiRoutes = require('./ai.routes');
+const notificationRoutes = require('./notification.routes');
 
 const router = express.Router();
 
@@ -61,5 +62,8 @@ router.use('/admin', adminRoutes);
 
 // AI Fruit Info endpoints at /api/v1/ai
 router.use('/ai', aiRoutes);
+
+// Notification endpoints at /api/v1/notifications
+router.use('/notifications', notificationRoutes);
 
 module.exports = router;

@@ -3,6 +3,7 @@ import authReducer from './slices/authSlice';
 import cartReducer, { clearCart } from './slices/cartSlice';
 import wishlistReducer, { clearWishlist } from './slices/wishlistSlice';
 import uiReducer from './slices/uiSlice';
+import notificationReducer, { clearNotifications } from './slices/notificationSlice';
 import { apiSlice } from '../services/apiSlice';
 
 const authSessionMiddleware = (storeApi) => (next) => (action) => {
@@ -16,6 +17,7 @@ const authSessionMiddleware = (storeApi) => (next) => (action) => {
     storeApi.dispatch(apiSlice.util.resetApiState());
     storeApi.dispatch(clearCart());
     storeApi.dispatch(clearWishlist());
+    storeApi.dispatch(clearNotifications());
   } else if (action.type === 'auth/setCredentials') {
     const nextUserId = action.payload?.user?._id || null;
     const nextToken = action.payload?.token || null;
@@ -33,6 +35,7 @@ export const store = configureStore({
     cart: cartReducer,
     wishlist: wishlistReducer,
     ui: uiReducer,
+    notifications: notificationReducer,
     [apiSlice.reducerPath]: apiSlice.reducer,
   },
   middleware: (getDefaultMiddleware) =>
