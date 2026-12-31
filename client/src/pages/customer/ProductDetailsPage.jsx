@@ -18,6 +18,7 @@ import { DetailsSkeleton } from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
 import ProductGallery from '../../components/common/ProductGallery';
 import ProductPrice from '../../components/common/ProductPrice';
+import OfferCountdown from '../../components/common/OfferCountdown';
 import ProductRating from '../../components/common/ProductRating';
 import Button from '../../components/common/Button';
 import ReviewList from '../../components/reviews/ReviewList';
@@ -98,6 +99,19 @@ const ProductDetailsPage = () => {
 
   const seller = product.seller || {};
   const isOutOfStock = (activeVariant.stock || 0) <= 0;
+
+  const now = Date.now();
+  const hasActiveOffer =
+    product.offer &&
+    product.offer.discountPercent > 0 &&
+    product.offer.endAt &&
+    new Date(product.offer.endAt).getTime() > now &&
+    (!product.offer.startAt || new Date(product.offer.startAt).getTime() <= now);
+
+  const effectivePrice = hasActiveOffer
+    ? Math.max(1, Math.round(activeVariant.price * (1 - product.offer.discountPercent / 100)))
+    : activeVariant.price;
+  const effectiveMrp = hasActiveOffer ? activeVariant.price : activeVariant.mrp;
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
@@ -216,19 +230,31 @@ const ProductDetailsPage = () => {
           </div>
 
           {/* Dynamic Price Display */}
-          <div className="p-4 rounded-lg bg-oat-card border border-forest/15 flex items-center justify-between shadow-2xs">
-            <div>
-              <ProductPrice price={activeVariant.price} mrp={activeVariant.mrp} size="lg" />
-              <p className="text-[11px] text-ink-muted mt-0.5">Inclusive of all taxes • Weight: {activeVariant.weight}</p>
+          <div className="p-4 rounded-lg bg-oat-card border border-forest/15 space-y-2.5 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <div>
+                <ProductPrice price={effectivePrice} mrp={effectiveMrp} size="lg" />
+                <p className="text-[11px] text-ink-muted mt-0.5">Inclusive of all taxes • Weight: {activeVariant.weight}</p>
+              </div>
+              {isOutOfStock ? (
+                <span className="text-xs font-bold text-tomato bg-tomato/10 px-3 py-1 rounded-md border border-tomato/20">
+                  Out of Stock
+                </span>
+              ) : (
+                <span className="text-xs font-bold text-forest bg-forest/10 px-3 py-1 rounded-md border border-forest/20">
+                  In Stock ({activeVariant.stock} left)
+                </span>
+              )}
             </div>
-            {isOutOfStock ? (
-              <span className="text-xs font-bold text-tomato bg-tomato/10 px-3 py-1 rounded-md border border-tomato/20">
-                Out of Stock
-              </span>
-            ) : (
-              <span className="text-xs font-bold text-forest bg-forest/10 px-3 py-1 rounded-md border border-forest/20">
-                In Stock ({activeVariant.stock} left)
-              </span>
+            {hasActiveOffer && (
+              <div className="pt-2 border-t border-forest/10 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
+                  {product.offer.title
+                    ? `${product.offer.title} • ${product.offer.discountPercent}% OFF`
+                    : `${product.offer.discountPercent}% OFF`}
+                </span>
+                <OfferCountdown endAt={product.offer.endAt} />
+              </div>
             )}
           </div>
 

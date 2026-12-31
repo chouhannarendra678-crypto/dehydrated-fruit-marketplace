@@ -26,7 +26,9 @@ const DEFAULT_SETTINGS = {
   contactPhone: '+91 98765 43210',
   defaultCommissionRate: 8,
   minPayoutThreshold: 500,
-  freeShippingThreshold: 500,
+  freeShippingThreshold: 0,
+  standardShippingFee: 0,
+  gstRate: 0,
   maintenanceMode: false,
   notificationAlerts: true,
 };
@@ -362,6 +364,14 @@ class AdminService {
         settingsData.freeShippingThreshold !== undefined
           ? Number(settingsData.freeShippingThreshold)
           : current.freeShippingThreshold,
+      standardShippingFee:
+        settingsData.standardShippingFee !== undefined
+          ? Number(settingsData.standardShippingFee)
+          : (current.standardShippingFee ?? 0),
+      gstRate:
+        settingsData.gstRate !== undefined
+          ? Number(settingsData.gstRate)
+          : (current.gstRate ?? 0),
       maintenanceMode: Boolean(settingsData.maintenanceMode),
     };
 

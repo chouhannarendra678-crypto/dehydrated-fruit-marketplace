@@ -6,7 +6,7 @@ import React from 'react';
 export function Skeleton({ className = '' }) {
   return (
     <div
-      className={`animate-pulse rounded-lg bg-forest/10 ${className}`}
+      className={`animate-pulse rounded-lg bg-forest/20 ${className}`}
       aria-hidden="true"
     />
   );
@@ -128,18 +128,47 @@ export function ListSkeleton({ count = 4 }) {
  * Simple placeholder for Admin/Seller tables.
  */
 export function TableSkeleton({ rows = 6, cols = 5 }) {
+  const colWidths = ['w-28', 'w-24', 'w-20', 'w-16', 'w-20'];
+
   return (
-    <div className="w-full space-y-3 py-2">
-      <div className="flex gap-4 pb-2">
+    <div className="w-full divide-y divide-forest/10">
+      {/* Table Header */}
+      <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-forest/10">
         {Array.from({ length: cols }).map((_, idx) => (
-          <Skeleton key={idx} className="h-3.5 flex-1" />
+          <Skeleton
+            key={idx}
+            className={`h-3 rounded-full ${idx === 0 ? 'w-28' : 'w-16'}`}
+          />
         ))}
       </div>
+
+      {/* Table Rows */}
       {Array.from({ length: rows }).map((_, rIdx) => (
-        <div key={rIdx} className="flex items-center gap-4 py-2">
-          {Array.from({ length: cols }).map((_, cIdx) => (
-            <Skeleton key={cIdx} className="h-3.5 flex-1" />
-          ))}
+        <div key={rIdx} className="flex items-center justify-between gap-4 px-4 py-3.5">
+          {Array.from({ length: cols }).map((_, cIdx) => {
+            if (cIdx === 0) {
+              return (
+                <div key={cIdx} className="flex items-center gap-3 min-w-[160px]">
+                  <Skeleton className="h-8 w-8 rounded-full shrink-0" />
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-3.5 w-28 rounded-full" />
+                    <Skeleton className="h-2.5 w-20 rounded-full opacity-70" />
+                  </div>
+                </div>
+              );
+            }
+            if (cIdx === cols - 1) {
+              return (
+                <Skeleton key={cIdx} className="h-7 w-20 rounded-lg shrink-0" />
+              );
+            }
+            return (
+              <Skeleton
+                key={cIdx}
+                className={`h-3.5 rounded-full ${colWidths[cIdx % colWidths.length]}`}
+              />
+            );
+          })}
         </div>
       ))}
     </div>

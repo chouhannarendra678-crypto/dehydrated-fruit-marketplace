@@ -109,14 +109,21 @@ const ProductCard = ({ product }) => {
             loading="lazy"
           />
           {hasActiveOffer && (
-            <span className="absolute top-2.5 left-2.5 z-10 text-[10px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-full bg-rose-600 text-white shadow-sm">
-              {product.offer.discountPercent}% OFF
+            <span className="absolute top-2.5 left-2.5 z-10 max-w-[70%] truncate text-[10px] font-bold tracking-wide uppercase px-2 py-0.5 rounded-full bg-rose-600 text-white shadow-sm">
+              {product.offer.title
+                ? `${product.offer.title} • ${product.offer.discountPercent}% OFF`
+                : `${product.offer.discountPercent}% OFF`}
             </span>
           )}
           {!product.addedSugar && (
             <span className="absolute bottom-2 left-2 text-[9px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-xs bg-forest/90 text-oat backdrop-blur-xs shadow-2xs">
               Zero Added Sugar
             </span>
+          )}
+          {hasActiveOffer && (
+            <div className="absolute bottom-2 right-2 z-10 bg-white/95 backdrop-blur-xs rounded-full shadow-sm">
+              <OfferCountdown endAt={product.offer.endAt} compact />
+            </div>
           )}
         </Link>
 
@@ -158,11 +165,6 @@ const ProductCard = ({ product }) => {
               </span>
             )}
           </div>
-          {hasActiveOffer && (
-            <div className="pt-0.5">
-              <OfferCountdown endAt={product.offer.endAt} compact />
-            </div>
-          )}
         </div>
       </div>
 

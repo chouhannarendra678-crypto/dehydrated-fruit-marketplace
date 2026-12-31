@@ -71,11 +71,9 @@ const AdminCustomersPage = () => {
       </div>
 
       {/* Customer Directory Table */}
-      <div className="bg-oat-card rounded-xl border border-forest/15 overflow-hidden shadow-2xs">
+      <div className={isLoading ? '' : 'bg-oat-card rounded-xl border border-forest/15 overflow-hidden shadow-2xs'}>
         {isLoading ? (
-          <div className="py-20 flex justify-center">
-            <TableSkeleton rows={6} cols={5} />
-          </div>
+          <TableSkeleton rows={6} cols={5} />
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">
             Failed to load customers. Please refresh.

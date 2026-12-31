@@ -195,9 +195,7 @@ const AdminCommissionsPage = () => {
         </div>
 
         {loadingSellers ? (
-          <div className="py-16 flex justify-center">
-            <TableSkeleton rows={5} cols={4} />
-          </div>
+          <TableSkeleton rows={5} cols={4} />
         ) : error ? (
           <div className="p-6 text-center text-tomato text-sm">
             Failed to load seller commission rates.

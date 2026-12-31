@@ -93,16 +93,15 @@ const CheckoutPage = () => {
   }
 
   const calculation = serverCalcData?.data;
-  const calculatedSellerGroups = calculation?.sellerGroups || sellerGroups;
-  const fallbackSubtotal = checkoutItems.reduce((acc, i) => acc + i.price * i.quantity, 0);
+  const calculatedSellerGroups = calculation?.sellerGroups || [];
   const calculatedSummary = calculation?.summary || {
-    subtotal: fallbackSubtotal,
-    totalShipping: sellerGroups.length * 50,
-    tax: Math.round(fallbackSubtotal * 0.05),
+    subtotal: 0,
+    totalShipping: 0,
+    tax: 0,
     discount: 0,
-    grandTotal: fallbackSubtotal * 1.05 + sellerGroups.length * 50,
-    totalItems: checkoutItems.reduce((acc, i) => acc + i.quantity, 0),
-    isValidForCheckout: true,
+    grandTotal: 0,
+    totalItems: 0,
+    isValidForCheckout: false,
     validationErrors: [],
   };
 

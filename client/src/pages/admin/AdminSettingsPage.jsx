@@ -29,6 +29,8 @@ const AdminSettingsPage = () => {
     defaultCommissionRate: 8,
     minPayoutThreshold: 500,
     freeShippingThreshold: 500,
+    standardShippingFee: 50,
+    gstRate: 5,
     maintenanceMode: false,
     notificationAlerts: true,
   });
@@ -205,6 +207,37 @@ const AdminSettingsPage = () => {
                 className="w-full p-2.5 rounded-lg border border-forest/20 bg-oat-card text-ink font-bold focus:outline-none focus:ring-1 focus:ring-forest"
               />
               <p className="text-[11px] text-ink/60 mt-1">Per-seller order value for free delivery</p>
+            </div>
+            <div>
+              <label className="block font-semibold text-forest mb-1">
+                Standard Shipping Fee (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="5"
+                required
+                value={formData.standardShippingFee ?? 50}
+                onChange={(e) => handleChange('standardShippingFee', e.target.value)}
+                className="w-full p-2.5 rounded-lg border border-forest/20 bg-oat-card text-ink font-bold focus:outline-none focus:ring-1 focus:ring-forest"
+              />
+              <p className="text-[11px] text-ink/60 mt-1">Per-seller shipping charge below free threshold</p>
+            </div>
+            <div>
+              <label className="block font-semibold text-forest mb-1">
+                GST Tax Rate (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                required
+                value={formData.gstRate ?? 5}
+                onChange={(e) => handleChange('gstRate', e.target.value)}
+                className="w-full p-2.5 rounded-lg border border-forest/20 bg-oat-card text-ink font-bold focus:outline-none focus:ring-1 focus:ring-forest"
+              />
+              <p className="text-[11px] text-ink/60 mt-1">Applied on items subtotal at checkout</p>
             </div>
           </div>
         </div>

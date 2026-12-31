@@ -5,11 +5,11 @@ const ProductVariant = require('../models/productVariant.model');
 const Seller = require('../models/seller.model');
 const Address = require('../models/address.model');
 const { PRODUCT_STATUS } = require('../constants/roles.constants');
+const SystemConfig = require('../models/systemConfig.model');
 
-// Free shipping threshold per seller (₹500), otherwise flat ₹50 shipping per seller
-const FREE_SHIPPING_THRESHOLD = 500;
-const STANDARD_SHIPPING_PER_SELLER = 50;
-const GST_TAX_RATE = 0.05; // 5% GST on packaged dried fruits
+// Default to 0 (free) if PLATFORM_SETTINGS is not yet configured by Admin
+const DEFAULT_FREE_SHIPPING_THRESHOLD = 0;
+const DEFAULT_STANDARD_SHIPPING_PER_SELLER = 0;
 
 class CartService {
   /**
@@ -17,6 +17,10 @@ class CartService {
    * NEVER trusts frontend prices or totals!
    */
   async calculateCart(rawItems) {
+    const platformConfig = await SystemConfig.findOne({ key: 'PLATFORM_SETTINGS' }).lean();
+    const FREE_SHIPPING_THRESHOLD = Number(platformConfig?.value?.freeShippingThreshold ?? DEFAULT_FREE_SHIPPING_THRESHOLD);
+    const STANDARD_SHIPPING_PER_SELLER = Number(platformConfig?.value?.standardShippingFee ?? DEFAULT_STANDARD_SHIPPING_PER_SELLER);
+    const GST_TAX_RATE = Number(platformConfig?.value?.gstRate ?? 0) / 100;
     const evaluatedItems = [];
     const validationErrors = [];
     let isValidForCheckout = true;

@@ -1,10 +1,42 @@
 import { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Sparkles, X, Send, Loader2, MessageCircle } from 'lucide-react';
 import { useSendAiChatMessageMutation } from '../../services/aiApi';
 
 const INITIAL_MESSAGE = {
   role: 'assistant',
   text: 'Namaste! Ask me anything about dehydrated fruits — their health benefits, how they are made, nutrition, or storage tips.',
+};
+
+// Renders markdown links [Label](/products/slug) or raw /products/slug as clickable links
+const renderMessageWithLinks = (text) => {
+  const parts = text.split(/(\[[^\]]+\]\(\/products\/[^\s)]+\)|\/products\/[a-zA-Z0-9-_]+)/g);
+  return parts.map((part, i) => {
+    const mdMatch = part.match(/^\[([^\]]+)\]\((\/products\/[^\s)]+)\)$/);
+    if (mdMatch) {
+      return (
+        <Link
+          key={i}
+          to={mdMatch[2]}
+          className="underline font-semibold text-forest hover:text-forest/80"
+        >
+          {mdMatch[1]}
+        </Link>
+      );
+    }
+    if (part.startsWith('/products/')) {
+      return (
+        <Link
+          key={i}
+          to={part}
+          className="underline font-semibold text-forest hover:text-forest/80"
+        >
+          {part}
+        </Link>
+      );
+    }
+    return part;
+  });
 };
 
 const AiChatWidget = () => {
@@ -14,10 +46,10 @@ const AiChatWidget = () => {
   const [sendAiChatMessage, { isLoading }] = useSendAiChatMessageMutation();
   const messagesEndRef = useRef(null);
 
-  // Draggable position (bottom-right default)
+  // Draggable position (bottom-right default, slightly raised)
   const [position, setPosition] = useState(() => ({
     x: typeof window !== 'undefined' ? Math.max(16, window.innerWidth - 130) : 20,
-    y: typeof window !== 'undefined' ? Math.max(16, window.innerHeight - 70) : 20,
+    y: typeof window !== 'undefined' ? Math.max(16, window.innerHeight - 130) : 20,
   }));
   const dragState = useRef({ dragging: false, startX: 0, startY: 0, origX: 0, origY: 0, moved: false });
 
@@ -147,7 +179,7 @@ const AiChatWidget = () => {
                       : 'bg-oat-card border border-forest/15 text-forest rounded-bl-none'
                   }`}
                 >
-                  {msg.text}
+                  {msg.role === 'user' ? msg.text : renderMessageWithLinks(msg.text)}
                 </div>
               </div>
             ))}

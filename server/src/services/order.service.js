@@ -1,4 +1,5 @@
 const Order = require('../models/order.model');
+const SystemConfig = require('../models/systemConfig.model');
 const SellerOrder = require('../models/sellerOrder.model');
 const Product = require('../models/product.model');
 const ProductVariant = require('../models/productVariant.model');
@@ -130,7 +131,9 @@ class OrderService {
 
       const sellerSubtotal = group.sellerSubtotal;
       const shippingFee = group.shippingFee;
-      const sellerTax = Math.round(sellerSubtotal * 0.05);
+      const platformConfig = await SystemConfig.findOne({ key: 'PLATFORM_SETTINGS' }).lean();
+      const gstRate = Number(platformConfig?.value?.gstRate ?? 0) / 100;
+      const sellerTax = Math.round(sellerSubtotal * gstRate);
       const totalAmount = sellerSubtotal + shippingFee + sellerTax;
 
       // Platform commission calculation via calculateCommission.js
