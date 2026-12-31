@@ -157,11 +157,10 @@ const SellerOffersPage = () => {
 
       {feedback.text && (
         <div
-          className={`rounded-xl px-4 py-3 text-sm font-medium border ${
-            feedback.type === 'error'
+          className={`rounded-xl px-4 py-3 text-sm font-medium border ${feedback.type === 'error'
               ? 'bg-tomato/10 text-tomato border-tomato/20'
               : 'bg-forest/10 text-forest border-forest/20'
-          }`}
+            }`}
         >
           {feedback.text}
         </div>
@@ -277,22 +276,20 @@ const SellerOffersPage = () => {
                   <button
                     type="button"
                     onClick={() => setDurationMode('preset')}
-                    className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                      durationMode === 'preset'
+                    className={`px-2.5 py-1 rounded-lg font-medium transition ${durationMode === 'preset'
                         ? 'bg-forest text-white'
                         : 'bg-oat text-ink-muted hover:text-ink'
-                    }`}
+                      }`}
                   >
                     Quick Duration
                   </button>
                   <button
                     type="button"
                     onClick={() => setDurationMode('custom')}
-                    className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                      durationMode === 'custom'
+                    className={`px-2.5 py-1 rounded-lg font-medium transition ${durationMode === 'custom'
                         ? 'bg-forest text-white'
                         : 'bg-oat text-ink-muted hover:text-ink'
-                    }`}
+                      }`}
                   >
                     Custom End Time
                   </button>
@@ -306,11 +303,10 @@ const SellerOffersPage = () => {
                       key={preset.hours}
                       type="button"
                       onClick={() => setDurationHours(preset.hours)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                        durationHours === preset.hours
+                      className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${durationHours === preset.hours
                           ? 'bg-forest/10 border-forest text-forest'
                           : 'bg-oat/40 border-forest/15 text-ink-muted hover:text-ink hover:bg-oat'
-                      }`}
+                        }`}
                     >
                       {preset.label}
                     </button>

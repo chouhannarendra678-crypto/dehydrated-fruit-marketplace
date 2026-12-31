@@ -51,7 +51,7 @@ Respond ONLY with valid JSON (no markdown code fences) using this exact structur
 }`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -113,7 +113,7 @@ ${recentHistory ? `Conversation so far:\n${recentHistory}\n` : ''}User: ${messag
 Assistant:`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
     });
 
